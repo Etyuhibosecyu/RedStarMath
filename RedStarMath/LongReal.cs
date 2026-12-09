@@ -7,7 +7,7 @@
 /// double, <see cref="UnsignedLongReal"/> и строки, преобразование в массив байт и из него,
 /// основные математические константы, арифметические, тригонометрические и другие основные операции.
 /// В этом типе мантисса является двоичной, поэтому возможны ошибки при работе с десятичными числами.
-/// Если для вас это критично, используйте LongDecimal.
+/// Если для вас это критично, используйте <see cref="LongDecimal"/>.
 /// </summary>
 public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvertible
 {
@@ -27,7 +27,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		this.e = e;
 	}
 
-	public LongReal(decimal op, int mantissaLength = DefaultMantissaLength) : this((double)op, mantissaLength) { }
+	public LongReal(decimal op, int mantissaLength = DefaultMantissaLength) : this(op.ToReal(), mantissaLength) { }
 
 	public LongReal(double op, int mantissaLength = MinMantissaLength)
 	{
@@ -130,10 +130,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		}
 	}
 
-	public LongReal(LongReal op) : this(op.m, op.e, op.MantissaLength) { }
-
-	public LongReal(LongReal op, int mantissaLength)
-		: this(op.GetWithOtherML(mantissaLength) is var x ? x.m : MpzT.Zero, x.e, mantissaLength) { }
+	public LongReal(LongReal op, int mantissaLength = AutoMantissaLength)
+		: this(op.GetWithOtherML(mantissaLength) is var x ? x.m : MpzT.Zero, x.e, x.MantissaLength) { }
 
 	public LongReal(BigInteger op, int mantissaLength = DefaultMantissaLength)
 		: this(new MpzT(op), mantissaLength) { }
@@ -383,9 +381,9 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			if (Mpir.MpzCmpSi(ym, 0) >= 0)
 			{
 				var eDiff = y.e - x.e;
-				if (eDiff == 0)
+				if (eDiff.IsZero())
 				{
-					var switchE = x.e == 0;
+					var switchE = x.e.IsZero();
 					newE = (switchE ? 0u : x.e - 1u).GetWithOtherML(mantissaLength, false);
 					return new((xm + ym).ShiftRightRound(1) << 1 | (switchE ? 0 : 1), newE, mantissaLength);
 				}
@@ -394,7 +392,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 				var mSum = xm + (mantissaOverflow + ym).ShiftRightRound((int)eDiff);
 				if (Mpir.MpzCmp(mSum, mantissaOverflow) >= 0)
 				{
-					var switchE = x.e == 0;
+					var switchE = x.e.IsZero();
 					newE = (switchE ? 0u : x.e - 1u).GetWithOtherML(mantissaLength, false);
 					return new((mSum & mantissaMask).ShiftRightRound(1) << 1 | (switchE ? 0 : 1), newE, mantissaLength);
 				}
@@ -460,7 +458,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 				var mDiff = mantissaOverflow + xm - (mantissaOverflow + ym).ShiftRightRound((int)eDiff);
 				if (Mpir.MpzCmp(mDiff, mantissaOverflow) >= 0)
 					return new((mDiff & mantissaMask) << 1, x.e.GetWithOtherML(mantissaLength, true), mantissaLength);
-				var switchE = x.e == 0;
+				var switchE = x.e.IsZero();
 				newE = (switchE ? 0u : x.e - 1u).GetWithOtherML(mantissaLength, false);
 				return new((mDiff << 1 & mantissaMask) << 1 | (switchE ? 1 : 0), newE, mantissaLength);
 			}
@@ -482,7 +480,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			if (Mpir.MpzCmpSi(ym, 0) >= 0)
 			{
 				var eDiff = x.e - y.e;
-				if (eDiff == 0)
+				if (eDiff.IsZero())
 				{
 					newE = (x.e + 1u).GetWithOtherML(mantissaLength, false);
 					return new((xm + ym).ShiftRightRound(1) << 1, newE, mantissaLength);
@@ -590,7 +588,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 				UnsignedLongReal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmpSi(x.m, 0) < 0 ^ Mpir.MpzCmpSi(y.m, 0) < 0)
 			return new((MpzT.One << maxMantissaLength + 1) + 4, UnsignedLongReal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0 && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero() && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return new(MpzT.Zero, UnsignedLongReal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
@@ -734,8 +732,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	/// </returns>
 	public LongReal Atan()
 	{
-		var cos = Sqrt(1 / (1 + Square()));
-		return Acos(cos) * Sign;
+		var cos = Sqrt(1 / (1 + GetWithOtherML(MantissaLength + 100).Square()));
+		return Acos(cos).GetWithOtherML(MantissaLength) * Sign;
 	}
 
 	/// <summary>
@@ -929,7 +927,9 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 
 	public int CompareTo(LongReal other)
 	{
-		if (Mpir.MpzCmp(m, NaNMantissa) == 0 || Mpir.MpzCmp(other.m, other.NaNMantissa) == 0)
+		if (other.m is null)
+			return 1;
+		else if (Mpir.MpzCmp(m, NaNMantissa) == 0 || Mpir.MpzCmp(other.m, other.NaNMantissa) == 0)
 			return int.MinValue;
 		else if (Mpir.MpzCmp(m, ShiftedMantissaOverflow) > 0 && Mpir.MpzCmp(other.m, other.ShiftedMantissaOverflow) > 0
 			&& Mpir.MpzCmp(m - ShiftedMantissaOverflow, other.m - other.ShiftedMantissaOverflow) == 0)
@@ -1035,7 +1035,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		var cos = localValue.CosInternal();
 		if (!reverse)
 			return (cos * sign).GetWithOtherML(MantissaLength);
-		else if (cos.e == 0 && Mpir.MpzCmpSi(cos.m, 0) == 0)
+		else if (cos.e.IsZero() && Mpir.MpzCmpSi(cos.m, 0) == 0)
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongReal.Zero, MantissaLength);
 		else
 			return (AddInternal(One, -cos.ReciprocInternal().SquareInternal().ReciprocInternal(), MantissaLength + 100)
@@ -1331,7 +1331,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 				UnsignedLongReal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmpSi(x.m, 0) < 0 ^ Mpir.MpzCmpSi(y.m, 0) < 0)
 			return new((MpzT.One << maxMantissaLength + 1) + 4, UnsignedLongReal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0 && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero() && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return new(MpzT.Zero, UnsignedLongReal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
@@ -1376,23 +1376,31 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		return (hash * 16777619) ^ e.GetHashCode();
 	}
 
-	public int GetSignificandBitLength() => m.GetShortestBitLength();
-	public int GetSignificandByteCount() => m.GetByteCount();
+	public int GetSignificandBitLength() => MantissaLength;
+	public int GetSignificandByteCount() => MantissaByteLength;
 	TypeCode IConvertible.GetTypeCode() => TypeCode.Object;
 
 	internal LongReal GetWithOtherML(int mantissaLength)
 	{
-		if (mantissaLength == MantissaLength)
+		if (mantissaLength == MantissaLength || mantissaLength == AutoMantissaLength)
 			return this;
 		if (Mpir.MpzCmp(m, ShiftedMantissaOverflow) > 0)
-			return new((MpzT.One << mantissaLength + 1) + (m - ShiftedMantissaOverflow), e, mantissaLength);
+			return new((MpzT.One << mantissaLength + 1) + (m - ShiftedMantissaOverflow),
+				e.GetWithOtherML(mantissaLength, false), mantissaLength);
 		var mantissa = m >> 1;
 		if (Mpir.MpzCmpSi(m, 0) < 0)
 			mantissa = ~mantissa;
 		mantissa = ShiftUniversal(mantissa, mantissaLength - MantissaLength);
 		if (Mpir.MpzCmpSi(m, 0) < 0)
 			mantissa = ~mantissa;
-		return new(mantissa << 1 | m & 1, e, mantissaLength);
+		if (Mpir.MpzCmp(mantissa, MpzT.One << mantissaLength) != 0)
+			return new(mantissa << 1 | m & 1, e.GetWithOtherML(mantissaLength, false), mantissaLength);
+		else if ((m & 1) == 0)
+			return new(MpzT.Zero, e + UnsignedLongReal.One, mantissaLength);
+		else if (e == UnsignedLongReal.Zero)
+			return new(MpzT.Zero, UnsignedLongReal.Zero, mantissaLength);
+		else
+			return new(MpzT.One, e - UnsignedLongReal.One, mantissaLength);
 	}
 
 	public static bool IsCanonical(LongReal value) => true;
@@ -1401,27 +1409,36 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public bool IsEven() => Mpir.MpzCmp(m, ZeroMantissa) == 0 || (m & 1) == 0 && e >= 1
 		&& (e > MantissaLength || Mpir.MpzCmpSi(m, 0) == 0 || TrailingZeroCount(m >> 1) >= MantissaLength - (int)e + 1);
 	public static bool IsEvenInteger(LongReal value) => value.IsEven();
-	public static bool IsFinite(LongReal value) => true;
+	public static bool IsFinite(LongReal value) => !IsInfinity(value);
 	public static bool IsImaginaryNumber(LongReal value) => false;
-	public static bool IsInfinity(LongReal value) =>
-		Mpir.MpzCmp(value.m, value.PositiveInfinityMantissa) == 0 || Mpir.MpzCmp(value.m, value.NegativeInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число бесконечностью какого-либо знака (возвращает true или false).</summary>
+	public bool IsInfinity() => Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0 || Mpir.MpzCmp(m, NegativeInfinityMantissa) == 0;
+	public static bool IsInfinity(LongReal value) => value.IsInfinity();
 	/// <summary>Проверяет, является ли данное число целым (возвращает true или false).</summary>
 	public bool IsInteger() => Mpir.MpzCmp(m, ZeroMantissa) == 0 || (m & 1) == 0
 		&& (e > MantissaLength || Mpir.MpzCmpSi(m, 0) == 0 || TrailingZeroCount(m >> 1) >= MantissaLength - (int)e);
 	public static bool IsInteger(LongReal value) => value.IsInteger();
-	public static bool IsNaN(LongReal value) => Mpir.MpzCmp(value.m, value.NaNMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число неопределенностью (возвращает true или false).</summary>
+	public bool IsNaN() => Mpir.MpzCmp(m, NaNMantissa) == 0;
+	public static bool IsNaN(LongReal value) => value.IsNaN();
 	public static bool IsNegative(LongReal value) => Mpir.MpzCmpSi(value.m, 0) < 0;
-	public static bool IsNegativeInfinity(LongReal value) => Mpir.MpzCmp(value.m, value.NegativeInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число минус бесконечностью (возвращает true или false).</summary>
+	public bool IsNegativeInfinity() => Mpir.MpzCmp(m, NegativeInfinityMantissa) == 0;
+	public static bool IsNegativeInfinity(LongReal value) => value.IsNegativeInfinity();
 	public static bool IsNormal(LongReal value) => true;
 	public static bool IsOddInteger(LongReal value) =>
 		Mpir.MpzCmp(value.m, value.ShiftedMantissaOverflow) <= 0 && (value.m & 1) == 0 && value.e <= value.MantissaLength
 		&& TrailingZeroCount(value.m >> 1) == value.MantissaLength - (int)value.e;
 	public static bool IsPositive(LongReal value) =>
 		Mpir.MpzCmpSi(value.m, 0) >= 0 && Mpir.MpzCmp(value.m, value.ShiftedMantissaOverflow) <= 0;
-	public static bool IsPositiveInfinity(LongReal value) => Mpir.MpzCmp(value.m, value.PositiveInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число плюс бесконечностью (возвращает true или false).</summary>
+	public bool IsPositiveInfinity() => Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0;
+	public static bool IsPositiveInfinity(LongReal value) => value.IsPositiveInfinity();
 	public static bool IsRealNumber(LongReal value) => true;
 	public static bool IsSubnormal(LongReal value) => false;
-	public static bool IsZero(LongReal value) => Mpir.MpzCmp(value.m, value.ZeroMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Mpir.MpzCmp(m, ZeroMantissa) == 0;
+	public static bool IsZero(LongReal value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -1479,7 +1496,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongReal.Zero, MantissaLength);
 		else if (this == E)
 			return new(MpzT.Zero, UnsignedLongReal.Zero, MantissaLength);
@@ -1549,7 +1566,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongReal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) == 0)
 			return new(e, MantissaLength);
@@ -1736,7 +1753,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public LongReal Power(LongReal exponent)
 	{
 		var maxMantissaLength = Math.Max(MantissaLength, exponent.MantissaLength);
-		if (exponent.IsInteger() && exponent < uint.MaxValue)
+		if (exponent.IsInteger() && Mpir.MpzCmpSi(exponent.m, 0) >= 0 && exponent.e < BitsPerInt)
 			return GetWithOtherML(maxMantissaLength).Power((uint)exponent);
 		return (exponent.GetWithOtherML(maxMantissaLength) * GetWithOtherML(maxMantissaLength).Log2()).PowerOf2();
 	}
@@ -1781,11 +1798,11 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		var floor = Floor();
 		LongReal floorExponent = floor < 0 ? new(MpzT.One, (UnsignedLongReal)~floor, MantissaLength)
 			: new(MpzT.Zero, (UnsignedLongReal)floor, MantissaLength);
-		var fracOriginal = (GetWithOtherML(MantissaLength * 2) - floor) * Ln2.GetWithOtherML(MantissaLength * 2);
+		var fracOriginal = (GetWithOtherML(SafeMantissaLength()) - floor) * Ln2.GetWithOtherML(SafeMantissaLength());
 		if (Mpir.MpzCmp(fracOriginal.m, fracOriginal.ZeroMantissa) == 0)
 			return floorExponent;
 		LongReal frac = fracOriginal.ReciprocInternal(), fracPow = frac;
-		LongReal factorial = new(MpzT.Zero, UnsignedLongReal.Zero, MantissaLength * 2);
+		LongReal factorial = new(MpzT.Zero, UnsignedLongReal.Zero, SafeMantissaLength());
 		LongReal rowSum = factorial + fracOriginal, prev;
 		var i = 2u;
 		do
@@ -1793,8 +1810,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			prev = rowSum;
 #pragma warning disable IDE0079 // Удалить ненужное подавление
 #pragma warning disable S1121
-			rowSum += MultiplyInternal(fracPow = MultiplyInternal(fracPow, frac, MantissaLength * 2),
-				factorial = MultiplyUiInternal(factorial, i++, MantissaLength * 2), MantissaLength * 2).ReciprocInternal();
+			rowSum += MultiplyInternal(fracPow = MultiplyInternal(fracPow, frac, SafeMantissaLength()),
+				factorial = MultiplyUiInternal(factorial, i++, SafeMantissaLength()), SafeMantissaLength()).ReciprocInternal();
 #pragma warning restore S1121
 #pragma warning restore IDE0079 // Удалить ненужное подавление
 		} while (rowSum.e != prev.e || Mpir.MpzCmpabsUi((rowSum.m >> 1) - (prev.m >> 1), 1) > 0);
@@ -1860,7 +1877,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 					+ InternalError + $"Текущее состояние: число - {this},"
 					+ $" ThreadId={Environment.CurrentManagedThreadId}, Timestamp={DateTime.UtcNow}"),
 			}, UnsignedLongReal.Zero, MantissaLength);
-		if (e == 0 && Mpir.MpzCmpSi(m, 0) == 0)
+		if (e.IsZero() && Mpir.MpzCmpSi(m, 0) == 0)
 			return this;
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return -(-this).ReciprocInternal();
@@ -1875,7 +1892,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		var quotient = (mantissaOverflow << MantissaLength + 1) / (mantissaOverflow + (m >> 1));
 		var shiftAmount = quotient.BitLength - MantissaLength - 1;
 		quotient = quotient.ShiftRightRound(shiftAmount) & mantissaMask;
-		return new(quotient << 1 | (m & 1) ^ 1, Mpir.MpzCmpSi(m, 1) <= 0 ? e - (1u - (m & 1u) * 2u) : e, MantissaLength);
+		return new(quotient << 1 | (m & 1) ^ 1, Mpir.MpzCmpSi(m, 1) <= 0 ? e + (m & 1u) * 2u - 1u : e, MantissaLength);
 	}
 
 	/// <summary>
@@ -1974,6 +1991,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		_ => Truncate,
 	};
 
+	private int SafeMantissaLength() => MantissaLength + Math.Max(100, MantissaLength);
+
 	/// <summary>
 	/// Вычисляет гиперболический синус данного числа.
 	/// </summary>
@@ -2049,8 +2068,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		var abs = Abs();
 		if (abs >= Tau << MantissaLength)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
-		var divisor = Tau.GetWithOtherML(MantissaLength * 2);
-		var localValue = this - Floor(GetWithOtherML(MantissaLength * 2) / divisor) * divisor;
+		var divisor = Tau.GetWithOtherML(SafeMantissaLength());
+		var localValue = this - Floor(GetWithOtherML(SafeMantissaLength()) / divisor) * divisor;
 		if (Mpir.MpzCmp(localValue.m, localValue.ZeroMantissa) == 0)
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongReal.Zero, MantissaLength);
 		var oldDivisor = divisor;
@@ -2068,7 +2087,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		(var reverse, localValue) = (localValue >= divisor) ? (true, oldDivisor - localValue) : (false, localValue);
 		var cos = localValue.CosInternal();
 		return ((reverse ? cos : AddInternal(One, -cos.ReciprocInternal().SquareInternal().ReciprocInternal(),
-			MantissaLength * 2).ReciprocInternal().SqrtInternal().ReciprocInternal()) * sign)
+			SafeMantissaLength()).ReciprocInternal().SqrtInternal().ReciprocInternal()) * sign)
 			.GetWithOtherML(MantissaLength);
 	}
 
@@ -2109,7 +2128,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	/// для плюс бесконечности, минус бесконечности и неопределенности - неопределенность;<br />
 	/// в остальных случаях - гиперболический синус <paramref name="value"/>.
 	/// </returns>
-	public static LongReal Sinh(LongReal value) => value.Cosh();
+	public static LongReal Sinh(LongReal value) => value.Sinh();
 
 	/// <summary>
 	/// Вычисляет квадратный корень данного числа.
@@ -2131,10 +2150,10 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongReal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(MpzT.Zero, UnsignedLongReal.Zero, MantissaLength);
 		else if ((m & 1) != 0)
-			return ReciprocInternal().SqrtInternal().ReciprocInternal();
+			return 1 / ReciprocInternal().SqrtInternal();
 		else
 			return SqrtInternal();
 	}
@@ -2187,7 +2206,7 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		else if (Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0)
 			return new(ShiftedMantissaOverflow + (Mpir.MpzCmpSi(m, 0) < 0 ? 3 : 2),
 				UnsignedLongReal.Zero, MantissaLength);
-		if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return this;
 		var shiftAmount = (m & 1u) != 0u ? e + 1u : new(MpuT.Zero, null, MantissaLength);
 		var x = Abs() << shiftAmount;
@@ -3019,9 +3038,9 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 				UnsignedLongReal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
-		if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0)
+		if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero())
 			return y;
-		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return x;
 		var xShiftAmount = (x.m & 1u) != 0u ? x.e + 1u : new(MpuT.Zero, null, maxMantissaLength);
 		var yShiftAmount = (y.m & 1u) != 0u ? y.e + 1u : new(MpuT.Zero, null, maxMantissaLength);
@@ -3131,9 +3150,9 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			return new((MpzT.One << maxMantissaLength + 1) + (y < 0 ? 2 : 3), UnsignedLongReal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmp(x.m, x.PositiveInfinityMantissa) == 0)
 			return new((MpzT.One << maxMantissaLength + 1) + (y < 0 ? 3 : 2), UnsignedLongReal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return x;
-		else if (Mpir.MpzCmpSi(y.m, -2) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, -2) == 0 && y.e.IsZero())
 			return -x;
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);

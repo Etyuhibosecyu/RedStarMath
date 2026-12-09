@@ -3,6 +3,8 @@
 internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 	where T : struct, IFloatingPoint<T> where TSelf : struct, IComplexNumber<T, TSelf>
 {
+	internal const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
+	internal const string TooShort = "Ошибка, слишком короткая последовательность байт для преобразования в этот тип.";
 	protected static abstract Func<T, T, TSelf> Creator { get; }
 	internal T Imaginary { get; }
 	internal static TSelf ImaginaryOne { get; } = TSelf.Creator(T.Zero, T.One);
@@ -126,16 +128,25 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		null => false,
 		TSelf ts => Real.Equals(ts.Real) && Imaginary.Equals(ts.Imaginary),
 		T t => Real == t && Imaginary == T.Zero,
+		byte y => (TSelf)this == TSelf.CreateTruncating(y),
+		sbyte sy => (TSelf)this == TSelf.CreateTruncating(sy),
+		short si => (TSelf)this == TSelf.CreateTruncating(si),
+		ushort usi => (TSelf)this == TSelf.CreateTruncating(usi),
 		int i => (TSelf)this == TSelf.CreateTruncating(i),
 		uint ui => (TSelf)this == TSelf.CreateTruncating(ui),
 		long li => (TSelf)this == TSelf.CreateTruncating(li),
 		ulong uli => (TSelf)this == TSelf.CreateTruncating(uli),
-		double d => (TSelf)this == TSelf.CreateTruncating(d),
 		float f => (TSelf)this == TSelf.CreateTruncating(f),
-		short si => (TSelf)this == TSelf.CreateTruncating(si),
-		ushort usi => (TSelf)this == TSelf.CreateTruncating(usi),
-		byte y => (TSelf)this == TSelf.CreateTruncating(y),
-		sbyte sy => (TSelf)this == TSelf.CreateTruncating(sy),
+		double r => (TSelf)this == TSelf.CreateTruncating(r),
+		decimal m => (TSelf)this == TSelf.CreateTruncating(m),
+		UnsignedLongReal ulr => (TSelf)this == TSelf.CreateTruncating(ulr),
+		UnsignedLongDecimal ulm => (TSelf)this == TSelf.CreateTruncating(ulm),
+		LongReal lr => (TSelf)this == TSelf.CreateTruncating(lr),
+		LongDecimal lm => (TSelf)this == TSelf.CreateTruncating(lm),
+		Complex c => Real.Equals(c.Real) && Imaginary.Equals(c.Imaginary),
+		Deccomplex mc => Real.Equals(mc.Real) && Imaginary.Equals(mc.Imaginary),
+		LongComplex lc => Real.Equals(lc.Real) && Imaginary.Equals(lc.Imaginary),
+		LongDeccomplex lmc => Real.Equals(lmc.Real) && Imaginary.Equals(lmc.Imaginary),
 		System.Numerics.Complex c => Real.Equals(c.Real) && Imaginary.Equals(c.Imaginary),
 		IConvertible ic => ic.Equals(this),
 		_ => false
@@ -156,8 +167,10 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 	internal static TSelf ExpInterface(TSelf value)
 	{
 		var temp_factor = Exp(value.Real);
-		var result_re = temp_factor * Cos(value.Imaginary);
-		var result_im = temp_factor * Sin(value.Imaginary);
+		var cos = Cos(value.Imaginary);
+		var result_re = temp_factor * cos;
+		var sign = (value.Imaginary % T.Tau + T.Tau) % T.Tau < T.Pi ? T.One : T.NegativeOne;
+		var result_im = temp_factor * Sqrt(T.One - cos * cos) * sign;
 		return TSelf.Creator(result_re, result_im);
 	}
 
@@ -183,8 +196,27 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 			+ nameof(LongReal) + " и " + nameof(LongDecimal) + '.'),
 	};
 
-	internal static TSelf LogInterface(TSelf value) =>
-		TSelf.Creator(Log(AbsInterface(value)), Atan2(value.Imaginary, value.Real));
+	internal static TSelf LogInterface(TSelf value)
+	{
+		if (TSelf.IsNaN(value))
+#pragma warning disable IDE0079 // Удалить ненужное подавление
+#pragma warning disable S1764
+			return TSelf.Creator(T.Zero / T.Zero, T.Zero);
+#pragma warning restore S1764
+#pragma warning restore IDE0079 // Удалить ненужное подавление
+		else if (value.Imaginary == T.Zero)
+		{
+			if (value.Real == T.Zero)
+				return TSelf.Creator(T.NegativeOne / T.Zero, T.Zero);
+			else if (value.Real < T.Zero)
+				return TSelf.Creator(Log(-value.Real), T.Pi);
+			else
+				return TSelf.Creator(Log(value.Real), T.Zero);
+		}
+		else
+			return TSelf.Creator(Log(AbsInterface(value)), Atan2(value.Imaginary, value.Real));
+	}
+
 	internal static TSelf LogInterface(TSelf value, T baseValue) => LogInterface(value) / Log(baseValue);
 
 	private static T Power(T value, T power) => (value, power) switch
@@ -215,9 +247,11 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		var d = power.Imaginary;
 		var rho = AbsInterface(value);
 		var theta = Atan2(b, a);
-		var newRho = c * theta + d * Log(rho);
+		var phi = c * theta + d * Log(rho);
 		var t = Power(rho, c) * Power(T.E, -d * theta);
-		return TSelf.Creator(t * Cos(newRho), t * Sin(newRho));
+		var cos = Cos(phi);
+		var sign = (phi % T.Tau + T.Tau) % T.Tau < T.Pi ? T.One : T.NegativeOne;
+		return TSelf.Creator(t * cos, t * Sqrt(T.One - cos * cos) * sign);
 	}
 
 	internal static TSelf ReciprocInterface(TSelf value) =>
@@ -298,12 +332,14 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		FromPolarCoordinatesInterface(value.MagnitudeInterface * value.MagnitudeInterface, value.PhaseInterface * (T.One + T.One));
 	internal static TSelf TanInterface(TSelf value) => SinInterface(value) / CosInterface(value);
 	internal static TSelf TanhInterface(TSelf value) => SinhInterface(value) / CoshInterface(value);
+	internal string ToStringInterface() =>
+		'(' + Real.ToString(null, CultureInfo.CurrentCulture) + ", "
+		+ Imaginary.ToString(null, CultureInfo.CurrentCulture) + ')';
+	internal string ToStringInterface(IFormatProvider? provider) =>
+		'(' + Real.ToString(null, provider) + ", " + Imaginary.ToString(null, provider) + ')';
 	internal string ToStringInterface(string? format) =>
 		'(' + Real.ToString(format, CultureInfo.CurrentCulture) + ", "
 		+ Imaginary.ToString(format, CultureInfo.CurrentCulture) + ')';
-	internal string ToStringInterface(IFormatProvider? provider) =>
-		'(' + Real.ToString(null, provider) + ", " + Imaginary.ToString(null, provider) + ')';
-	internal string ToStringInterface() => string.Format(CultureInfo.CurrentCulture, "({0}, {1})", Real, Imaginary);
 	internal string ToStringInterface(string? format, IFormatProvider? provider) =>
 		'(' + Real.ToString(format, provider) + ", " + Imaginary.ToString(format, provider) + ')';
 
@@ -316,8 +352,22 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 	public static TSelf operator *(IComplexNumber<T, TSelf> left, IComplexNumber<T, TSelf> right)
 	{
 		// Multiplication:  (a + bi)(c + di) = (ac - bd) + (bc + ad)i
-		var resultReal = left.Real * right.Real - left.Imaginary * right.Imaginary;
-		var resultImaginary = left.Imaginary * right.Real + left.Real * right.Imaginary;
+		var a = left.Real;
+		var b = left.Imaginary;
+		var c = right.Real;
+		var d = right.Imaginary;
+		if (a is LongReal alr && b is LongReal blr && c is LongReal clr && d is LongReal dlr
+			&& Math.Max(alr.GetSignificandBitLength(), blr.GetSignificandBitLength()) is var mllr
+			&& mllr > Math.Max(clr.GetSignificandBitLength(), dlr.GetSignificandBitLength())
+			&& new LongReal(clr, mllr) is T newClr && new LongReal(dlr, mllr) is T newDlr)
+			(c, d) = (newClr, newDlr);
+		if (a is LongDecimal alm && b is LongDecimal blm && c is LongDecimal clm && d is LongDecimal dlm
+			&& Math.Max(alm.GetSignificandBitLength(), blm.GetSignificandBitLength()) is var mllm
+			&& mllm > Math.Max(clm.GetSignificandBitLength(), dlm.GetSignificandBitLength())
+			&& new LongDecimal(clm, mllm) is T newClm && new LongDecimal(dlm, mllm) is T newDlm)
+			(c, d) = (newClm, newDlm);
+		var resultReal = a * b - c * d;
+		var resultImaginary = c * b + a * d;
 		return TSelf.Creator(resultReal, resultImaginary);
 	}
 
@@ -331,6 +381,16 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		var b = left.Imaginary;
 		var c = right.Real;
 		var d = right.Imaginary;
+		if (a is LongReal alr && b is LongReal blr && c is LongReal clr && d is LongReal dlr
+			&& Math.Max(alr.GetSignificandBitLength(), blr.GetSignificandBitLength()) is var mllr
+			&& mllr > Math.Max(clr.GetSignificandBitLength(), dlr.GetSignificandBitLength())
+			&& new LongReal(clr, mllr) is T newClr && new LongReal(dlr, mllr) is T newDlr)
+			(c, d) = (newClr, newDlr);
+		if (a is LongDecimal alm && b is LongDecimal blm && c is LongDecimal clm && d is LongDecimal dlm
+			&& Math.Max(alm.GetSignificandBitLength(), blm.GetSignificandBitLength()) is var mllm
+			&& mllm > Math.Max(clm.GetSignificandBitLength(), dlm.GetSignificandBitLength())
+			&& new LongDecimal(clm, mllm) is T newClm && new LongDecimal(dlm, mllm) is T newDlm)
+			(c, d) = (newClm, newDlm);
 		if (Abs(d) < Abs(c))
 		{
 			var doc = d / c;

@@ -7,8 +7,8 @@
 /// double, decimal, <see cref="UnsignedLongReal"/>, <see cref="UnsignedLongDecimal"/>,
 /// <see cref="LongReal"/> и строки, преобразование в массив байт и из него,
 /// основные математические константы, арифметические, тригонометрические и другие основные операции.
-/// В этом типе мантисса является двоичной, поэтому возможны ошибки при работе с десятичными числами.
-/// Если для вас это критично, используйте LongDecimal.
+/// В этом типе мантисса является десятичной, поэтому десятичные числа обрабатываются с максимально возможной точностью.
+/// Это самый медленный тип действительных чисел в .NStar.
 /// </summary>
 public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IConvertible
 {
@@ -19,7 +19,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	private readonly MpzT m;
 	private readonly UnsignedLongDecimal e;
 	private readonly int MantissaLength = 0;
-	public const int AutoMantissaLength = -1, DefaultMantissaLength = 3000, MinMantissaLength = 60;
+	public const int AutoMantissaLength = -1, DefaultMantissaLength = 3000, MinMantissaLength = 66;
 
 	private LongDecimal(MpzT m, UnsignedLongDecimal e, int mantissaLength = DefaultMantissaLength)
 	{
@@ -201,6 +201,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 
 	public LongDecimal(LongReal op)
 	{
+		if (op.MantissaLength < MinMantissaLength)
+			op = op.GetWithOtherML(MinMantissaLength);
 		MantissaLength = op.MantissaLength;
 		var otherShiftedMantissaOverflow = MpzT.One << MantissaLength + 1;
 		if (Mpir.MpzCmp(op.m, otherShiftedMantissaOverflow) > 0)
@@ -217,14 +219,14 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		mantissa -= MantissaOverflow;
 		if (Mpir.MpzCmpSi(op.m, 0) < 0)
 			mantissa = ~mantissa;
-		if ((op.m & 1) == 0 && op.e == UnsignedLongReal.Zero)
+		if ((op.m & 1) == 0 && op.e.IsZero())
 		{
 			m = mantissa << 1;
 			e = new(MpuT.Zero, null, MantissaLength);
 			return;
 		}
 		var exponent = new LongReal(op.e, MantissaLength);
-		var lm = new LongDecimal(mantissa << 1, UnsignedLongDecimal.Zero, MantissaLength);
+		var lm = new LongDecimal(mantissa << 1, new(MpuT.Zero, MantissaLength), MantissaLength);
 		if (exponent.e < 31)
 			lm *= Two.GetWithOtherML(MantissaLength).Power((op.m & 1) != 0 ? ~(int)exponent : (int)exponent);
 		else
@@ -233,10 +235,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		e = lm.e;
 	}
 
-	public LongDecimal(LongDecimal op) : this(op.m, op.e, op.MantissaLength) { }
-
-	public LongDecimal(LongDecimal op, int mantissaLength)
-		: this(op.GetWithOtherML(mantissaLength) is var x ? x.m : MpzT.Zero, x.e, mantissaLength) { }
+	public LongDecimal(LongDecimal op, int mantissaLength = AutoMantissaLength)
+		: this(op.GetWithOtherML(mantissaLength) is var x ? x.m : MpzT.Zero, x.e, x.MantissaLength) { }
 
 	public LongDecimal(BigInteger op, int mantissaLength = DefaultMantissaLength)
 		: this(new MpzT(op), mantissaLength) { }
@@ -277,10 +277,10 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			m = new(bytes.Slice(mStart, mantissaByteLength), order);
 			e = new UnsignedLongDecimal(bytes.Slice(eStart, bytes.Length - mantissaByteLength), order, mantissaLength);
 		}
-		var bitLength = m.DecLength;
-		if (bitLength <= MantissaLength + 1 || Mpir.MpzCmp(m, ZeroMantissa) >= 0 && Mpir.MpzCmp(m, NaNMantissa) <= 0)
+		var decLength = m.DecLength;
+		if (decLength <= MantissaLength + 1 || Mpir.MpzCmp(m, ZeroMantissa) >= 0 && Mpir.MpzCmp(m, NaNMantissa) <= 0)
 			return;
-		var shiftAmount = bitLength - MantissaLength - 1;
+		var shiftAmount = decLength - MantissaLength - 1;
 		m = (m >> 1).ShiftRightRoundDec(shiftAmount) | m & 1;
 	}
 
@@ -645,14 +645,14 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			if (Mpir.MpzCmpSi(ym, 0) >= 0)
 			{
 				var eDiff = y.e - x.e;
-				if (eDiff == 0)
+				if (eDiff.IsZero())
 					return AddNear(xm, ym, x.e, mantissaLength, mantissaOverflow, mantissaMask);
 				if (eDiff > mantissaLength)
 					return x.GetWithOtherML(mantissaLength);
 				var mSum = xm + (mantissaOverflow + ym).ShiftRightRoundDec((int)eDiff);
 				if (Mpir.MpzCmp(mSum, mantissaMask) > 0)
 				{
-					var switchE = x.e == 0;
+					var switchE = x.e.IsZero();
 					newE = (switchE ? UnsignedLongDecimal.Zero : x.e - 1u).GetWithOtherML(mantissaLength, false);
 					var newM = (mantissaOverflow + mSum).ShiftRightRoundDec(1) - mantissaOverflow;
 					return new(newM << 1 | (switchE ? 0 : 1), newE, mantissaLength);
@@ -721,7 +721,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 				var mDiff = mantissaOverflow + xm - (mantissaOverflow + ym).ShiftRightRoundDec((int)eDiff);
 				if (Mpir.MpzCmp(mDiff, mantissaOverflow) >= 0)
 					return new(mDiff - mantissaOverflow << 1, x.e.GetWithOtherML(mantissaLength, true), mantissaLength);
-				var changeE = x.e == 0;
+				var changeE = x.e.IsZero();
 				newE = (changeE ? UnsignedLongDecimal.Zero : x.e - 1u).GetWithOtherML(mantissaLength, false);
 				return new(mDiff * 10 - mantissaOverflow << 1 | (changeE ? 1 : 0), newE, mantissaLength);
 			}
@@ -744,7 +744,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			{
 				var eDiff = x.e - y.e;
 				MpzT mSum;
-				if (eDiff == 0)
+				if (eDiff.IsZero())
 				{
 					newE = x.e.GetWithOtherML(mantissaLength, false);
 					mSum = xm + mantissaOverflow + ym;
@@ -817,7 +817,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	{
 		var mSum = xm + mantissaOverflow + ym;
 		var changeE = Mpir.MpzCmp(mSum, mantissaMask) > 0;
-		var switchE = e == 0 && changeE;
+		var switchE = e.IsZero() && changeE;
 		UnsignedLongDecimal newE;
 		if (switchE)
 			newE = ((UnsignedLongDecimal)0).GetWithOtherML(mantissaLength, false);
@@ -874,7 +874,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 				UnsignedLongDecimal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmpSi(x.m, 0) < 0 ^ Mpir.MpzCmpSi(y.m, 0) < 0)
 			return new(shiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0 && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero() && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return new(MpzT.Zero, UnsignedLongDecimal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
@@ -1327,7 +1327,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var cos = localValue.CosInternal();
 		if (!reverse)
 			return (cos * sign).GetWithOtherML(MantissaLength);
-		else if (cos.e == 0 && Mpir.MpzCmpSi(cos.m, 0) == 0)
+		else if (cos.e.IsZero() && Mpir.MpzCmpSi(cos.m, 0) == 0)
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongDecimal.Zero, MantissaLength);
 		else
 			return (AddInternal(One, -cos.ReciprocInternal().SquareInternal().ReciprocInternal(), MantissaLength + 100)
@@ -1835,7 +1835,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 				UnsignedLongDecimal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmpSi(x.m, 0) < 0 ^ Mpir.MpzCmpSi(y.m, 0) < 0)
 			return new(shiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0 && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero() && Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return new(MpzT.Zero, UnsignedLongDecimal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
@@ -1880,23 +1880,24 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		return (hash * 16777619) ^ e.GetHashCode();
 	}
 
-	public int GetSignificandBitLength() => m.GetShortestBitLength();
-	public int GetSignificandByteCount() => m.GetByteCount();
+	public int GetSignificandBitLength() => MantissaLength;
+	public int GetSignificandByteCount() => MantissaByteLength;
 	TypeCode IConvertible.GetTypeCode() => TypeCode.Object;
 
 	internal LongDecimal GetWithOtherML(int mantissaLength)
 	{
-		if (mantissaLength == MantissaLength)
+		if (mantissaLength == MantissaLength || mantissaLength == AutoMantissaLength)
 			return this;
 		if (Mpir.MpzCmp(m, ShiftedMantissaOverflow) > 0)
-			return new(MpuTPowerOf10(mantissaLength) * 18 + (m - ShiftedMantissaOverflow), e, mantissaLength);
+			return new(MpuTPowerOf10(mantissaLength) * 18 + (m - ShiftedMantissaOverflow),
+				e.GetWithOtherML(mantissaLength, false), mantissaLength);
 		var mantissa = m >> 1;
 		if (Mpir.MpzCmpSi(m, 0) < 0)
 			mantissa = ~mantissa;
 		mantissa = ShiftUniversal(mantissa, mantissaLength - MantissaLength);
 		if (Mpir.MpzCmpSi(m, 0) < 0)
 			mantissa = ~mantissa;
-		return new(mantissa << 1 | m & 1, e, mantissaLength);
+		return new(mantissa << 1 | m & 1, e.GetWithOtherML(mantissaLength, false), mantissaLength);
 	}
 
 	private static void InitializeDoublePowers()
@@ -1927,25 +1928,34 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static bool IsEvenInteger(LongDecimal value) => value.IsEven();
 	public static bool IsFinite(LongDecimal value) => true;
 	public static bool IsImaginaryNumber(LongDecimal value) => false;
-	public static bool IsInfinity(LongDecimal value) =>
-		Mpir.MpzCmp(value.m, value.PositiveInfinityMantissa) == 0 || Mpir.MpzCmp(value.m, value.NegativeInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число бесконечностью какого-либо знака (возвращает true или false).</summary>
+	public bool IsInfinity() => Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0 || Mpir.MpzCmp(m, NegativeInfinityMantissa) == 0;
+	public static bool IsInfinity(LongDecimal value) => value.IsInfinity();
 	/// <summary>Проверяет, является ли данное число целым (возвращает true или false).</summary>
 	public bool IsInteger() => Mpir.MpzCmp(m, ZeroMantissa) == 0 || (m & 1) == 0
 		&& (e > MantissaLength || Mpir.MpzCmpSi(m, 0) == 0 || TrailingZeroCount(m >> 1) >= MantissaLength - (int)e);
 	public static bool IsInteger(LongDecimal value) => value.IsInteger();
-	public static bool IsNaN(LongDecimal value) => Mpir.MpzCmp(value.m, value.NaNMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число неопределенностью (возвращает true или false).</summary>
+	public bool IsNaN() => Mpir.MpzCmp(m, NaNMantissa) == 0;
+	public static bool IsNaN(LongDecimal value) => value.IsNaN();
 	public static bool IsNegative(LongDecimal value) => Mpir.MpzCmpSi(value.m, 0) < 0;
-	public static bool IsNegativeInfinity(LongDecimal value) => Mpir.MpzCmp(value.m, value.NegativeInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число минус бесконечностью (возвращает true или false).</summary>
+	public bool IsNegativeInfinity() => Mpir.MpzCmp(m, NegativeInfinityMantissa) == 0;
+	public static bool IsNegativeInfinity(LongDecimal value) => value.IsNegativeInfinity();
 	public static bool IsNormal(LongDecimal value) => true;
 	public static bool IsOddInteger(LongDecimal value) =>
 		Mpir.MpzCmp(value.m, value.ShiftedMantissaOverflow) <= 0 && (value.m & 1) == 0 && value.e <= value.MantissaLength
 		&& TrailingZeroCount(value.m >> 1) == value.MantissaLength - (int)value.e;
 	public static bool IsPositive(LongDecimal value) =>
 		Mpir.MpzCmpSi(value.m, 0) >= 0 && Mpir.MpzCmp(value.m, value.ShiftedMantissaOverflow) <= 0;
-	public static bool IsPositiveInfinity(LongDecimal value) => Mpir.MpzCmp(value.m, value.PositiveInfinityMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число плюс бесконечностью (возвращает true или false).</summary>
+	public bool IsPositiveInfinity() => Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0;
+	public static bool IsPositiveInfinity(LongDecimal value) => value.IsPositiveInfinity();
 	public static bool IsRealNumber(LongDecimal value) => true;
 	public static bool IsSubnormal(LongDecimal value) => false;
-	public static bool IsZero(LongDecimal value) => Mpir.MpzCmp(value.m, value.ZeroMantissa) == 0;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Mpir.MpzCmp(m, ZeroMantissa) == 0;
+	public static bool IsZero(LongDecimal value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -2003,7 +2013,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongDecimal.Zero, MantissaLength);
 		else if (this == E)
 			return new(MpzT.Zero, UnsignedLongDecimal.Zero, MantissaLength);
@@ -2100,7 +2110,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongDecimal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) == 0)
 			return new(e, MantissaLength);
@@ -2181,18 +2191,6 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			maxMantissaLength);
 	}
 
-	private LongDecimal NewtonExponent(LongDecimal frac)
-	{
-		var one = One.GetWithOtherML(MantissaLength + 100);
-		LongDecimal fracExponent = E.GetWithOtherML(MantissaLength + 100) * frac, prev;
-		do
-		{
-			prev = fracExponent;
-			fracExponent *= one + frac - LogInternal(fracExponent);
-		} while (fracExponent.e != prev.e || Mpir.MpzCmpabsUi((fracExponent.m >> 1) - (prev.m >> 1), 1000000) > 0);
-		return fracExponent.GetWithOtherML(MantissaLength);
-	}
-
 	private static LongDecimal MultiplyUiInternal(LongDecimal x, uint y, int mantissaLength)
 	{
 		var MantissaOverflow = MpuTPowerOf10(mantissaLength);
@@ -2206,6 +2204,18 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		else
 			return new(mantissa & new MpzT(-2), new UnsignedLongDecimal(shiftAmount) - x.e - UnsignedLongDecimal.One,
 				x.MantissaLength);
+	}
+
+	private LongDecimal NewtonExponent(LongDecimal frac)
+	{
+		var one = One.GetWithOtherML(MantissaLength + 100);
+		LongDecimal fracExponent = E.GetWithOtherML(MantissaLength + 100) * frac, prev;
+		do
+		{
+			prev = fracExponent;
+			fracExponent *= one + frac - LogInternal(fracExponent);
+		} while (fracExponent.e != prev.e || Mpir.MpzCmpabsUi((fracExponent.m >> 1) - (prev.m >> 1), 1000000) > 0);
+		return fracExponent.GetWithOtherML(MantissaLength);
 	}
 
 	public static LongDecimal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => double.Parse(s, provider);
@@ -2352,7 +2362,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			floorExponent *= E.GetWithOtherML(MantissaLength + 100);
 		frac = frac.Frac();
 		if (Mpir.MpzCmp(frac.m, frac.ZeroMantissa) == 0)
-			return floorExponent;
+			return floorExponent.GetWithOtherML(MantissaLength);
 		var fracExponent = MantissaLength >= 3000 ? NewtonExponent(frac) : TaylorExponent(frac);
 		return (floorExponent * fracExponent).GetWithOtherML(MantissaLength);
 	}
@@ -2391,7 +2401,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 					+ InternalError + $"Текущее состояние: число - {this},"
 					+ $" ThreadId={Environment.CurrentManagedThreadId}, Timestamp={DateTime.UtcNow}"),
 			}, UnsignedLongDecimal.Zero, MantissaLength);
-		if (e == 0 && Mpir.MpzCmpSi(m, 0) == 0)
+		if (e.IsZero() && Mpir.MpzCmpSi(m, 0) == 0)
 			return this;
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return -(-this).ReciprocInternal();
@@ -2659,7 +2669,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		else if (Mpir.MpzCmpSi(m, 0) < 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		else if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		else if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return new(MpzT.Zero, UnsignedLongDecimal.Zero, MantissaLength);
 		else if ((m & 1) != 0)
 			return ReciprocInternal().SqrtInternal().ReciprocInternal();
@@ -2714,7 +2724,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		else if (Mpir.MpzCmp(m, PositiveInfinityMantissa) == 0)
 			return new(ShiftedMantissaOverflow + (Mpir.MpzCmpSi(m, 0) < 0 ? 3 : 2),
 				UnsignedLongDecimal.Zero, MantissaLength);
-		if (Mpir.MpzCmpSi(m, 0) == 0 && e == 0)
+		if (Mpir.MpzCmpSi(m, 0) == 0 && e.IsZero())
 			return this;
 		var shiftAmount = (m & 1u) != 0u ? e + UnsignedLongDecimal.One : new(MpuT.Zero, null, MantissaLength);
 		var x = Abs() << shiftAmount;
@@ -3600,9 +3610,9 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 				UnsignedLongDecimal.Zero, maxMantissaLength);
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);
-		if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e == 0)
+		if (Mpir.MpzCmpSi(x.m, 0) == 0 && x.e.IsZero())
 			return y;
-		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return x;
 		var xShiftAmount = (x.m & 1u) != 0u ? x.e + UnsignedLongDecimal.One : new(MpuT.Zero, null, maxMantissaLength);
 		var yShiftAmount = (y.m & 1u) != 0u ? y.e + UnsignedLongDecimal.One : new(MpuT.Zero, null, maxMantissaLength);
@@ -3670,9 +3680,9 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			return new(shiftedMantissaOverflow + (y < 0 ? 2 : 3), UnsignedLongDecimal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmp(x.m, x.PositiveInfinityMantissa) == 0)
 			return new(shiftedMantissaOverflow + (y < 0 ? 3 : 2), UnsignedLongDecimal.Zero, maxMantissaLength);
-		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, 0) == 0 && y.e.IsZero())
 			return x;
-		else if (Mpir.MpzCmpSi(y.m, -2) == 0 && y.e == 0)
+		else if (Mpir.MpzCmpSi(y.m, -2) == 0 && y.e.IsZero())
 			return -x;
 		x = x.GetWithOtherML(maxMantissaLength);
 		y = y.GetWithOtherML(maxMantissaLength);

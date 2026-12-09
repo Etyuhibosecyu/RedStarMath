@@ -330,7 +330,7 @@ public class LongDecimalTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongDecimal lr2 = new(r2, MantissaLength);
-			if (LongDecimal.IsNaN(lr) || LongDecimal.IsNaN(lr2) || lr == 0 && lr2 == 0)
+			if (lr.IsNaN() || lr2.IsNaN() || lr.IsZero() && lr2.IsZero())
 				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.Atan2(lr, lr2)));
 			else
 				Assert.IsLessThanOrEqualTo(Math.Shift(1d, -52), Abs(Atan2(r, r2) - (double)LongDecimal.Atan2(lr, lr2)));
@@ -410,7 +410,7 @@ public class LongDecimalTests
 			LongDecimal lm = new(m, MantissaLength);
 			var m2 = random.Next(1000) == 0 ? m : ConstructDecimal(bytes, random);
 			LongDecimal lm2 = new(m2, (int)Round(MantissaLength * (random.NextDouble() * 2 - 1)));
-			if (LongDecimal.IsNaN(lm) || LongDecimal.IsNaN(lm2))
+			if (lm.IsNaN() || lm2.IsNaN())
 				Assert.AreEqual(int.MinValue, lm.CompareTo(lm2));
 			else
 				Assert.AreEqual(Sign(m.CompareTo(m2)), Sign(lm.CompareTo(lm2)));
@@ -443,7 +443,7 @@ public class LongDecimalTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongDecimal lm2 = new(r2, MantissaLength);
-			if (LongDecimal.IsNaN(lm) || LongDecimal.IsNaN(lm2))
+			if (lm.IsNaN() || lm2.IsNaN())
 				Assert.AreEqual(int.MinValue, lm.CompareTo(lm2));
 			else
 				Assert.AreEqual(Sign(r.CompareTo(r2)), Sign(lm.CompareTo(lm2)));
@@ -590,9 +590,9 @@ public class LongDecimalTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongDecimal lm2 = new(r2, MantissaLength);
-			if (LongDecimal.IsNaN(lm) || LongDecimal.IsNaN(lm2))
+			if (lm.IsNaN() || lm2.IsNaN())
 				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.GeometricMean(lm, lm2)));
-			else if (lm == 0 || lm2 == 0)
+			else if (lm.IsZero() || lm2.IsZero())
 				Assert.IsTrue(LongDecimal.IsZero(LongDecimal.GeometricMean(lm, lm2)));
 			else if (lm < 0 ^ lm2 < 0)
 				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.GeometricMean(lm, lm2)));
@@ -627,8 +627,8 @@ public class LongDecimalTests
 	{
 		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.Zero.Log());
 		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Log());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Log()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Log()));
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Log().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Log().IsNaN());
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.One.Log());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -636,18 +636,18 @@ public class LongDecimalTests
 		{
 			var m = ConstructDecimal(bytes, random);
 			LongDecimal lm = new(m, MantissaLength);
-			if (LongDecimal.IsNaN(lm))
+			if (lm.IsNaN())
 			{
-				Assert.IsTrue(LongDecimal.IsNaN(lm.Log()));
+				Assert.IsTrue(lm.Log().IsNaN());
 				continue;
 			}
 			var log = lm.Log();
 			var dLog = Log((double)m);
-			if (LongDecimal.IsNaN(log))
+			if (log.IsNaN())
 				Assert.IsTrue(double.IsNaN(dLog));
-			else if (LongDecimal.IsNegativeInfinity(log))
+			else if (log.IsNegativeInfinity())
 				Assert.IsTrue(double.IsNegativeInfinity(dLog));
-			else if (LongDecimal.IsPositiveInfinity(log))
+			else if (log.IsPositiveInfinity())
 				Assert.IsTrue(double.IsPositiveInfinity(dLog));
 			else
 				Assert.IsLessThanOrEqualTo(Max(Abs(dLog), 1).Shift(-51), Abs(dLog - (double)(decimal)log));
@@ -754,7 +754,7 @@ public class LongDecimalTests
 		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.Zero.Reciproc());
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.PositiveInfinity.Reciproc());
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.NegativeInfinity.Reciproc());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Reciproc()));
+		Assert.IsTrue(LongDecimal.NaN.Reciproc().IsNaN());
 		Assert.AreEqual(LongDecimal.One, LongDecimal.One.Reciproc());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -840,8 +840,8 @@ public class LongDecimalTests
 	{
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.Zero.Sqrt());
 		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Sqrt());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Sqrt()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Sqrt()));
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Sqrt().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Sqrt().IsNaN());
 		Assert.AreEqual(LongDecimal.One, LongDecimal.One.Sqrt());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -854,7 +854,7 @@ public class LongDecimalTests
 				bytes.ResizeLeft(8);
 			var r = BitConverter.ToDouble(bytes.AsSpan());
 			LongDecimal lm = new(r, MantissaLength);
-			if (LongDecimal.IsNaN(lm))
+			if (lm.IsNaN())
 				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.Sqrt(lm)));
 			else
 				Assert.AreEqual(Sqrt(r), (double)LongDecimal.Sqrt(lm));
@@ -899,7 +899,7 @@ public class LongDecimalTests
 			};
 			LongDecimal lm2 = new(lm.ToByteArray(order, false), order, mantissaLength);
 			LongDecimal lm3 = new(lm.ToByteArray(order), order);
-			Assert.IsTrue(LongDecimal.IsNaN(lm) && LongDecimal.IsNaN(lm2) && LongDecimal.IsNaN(lm3)
+			Assert.IsTrue(lm.IsNaN() && lm2.IsNaN() && lm3.IsNaN()
 				|| lm.Equals(lm2) && lm.Equals(lm3));
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
@@ -954,6 +954,25 @@ public class LongDecimalTests
 			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
 			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
 		}
+	}
+
+	[TestMethod]
+	public void TestToLongReal()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 10000; i++)
+		{
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(MantissaLength / 8 + 1), _ => (byte)random.Next(256));
+			var shift = new MpuT(bytes.AsSpan(), RandomOrder());
+			var lr = new LongReal(@base, MantissaLength).Shift(shift);
+			var lm = (LongDecimal)lr;
+			var lr2 = (LongReal)lm;
+			Assert.IsTrue(lr.IsNaN() && lr2.IsNaN() || lr.Equals(lr2));
+		}
+		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 
 	[TestMethod]
@@ -1029,9 +1048,9 @@ public class LongDecimalTests
 		Assert.AreEqual(0, (-LongDecimal.Pi).Sin());
 		Assert.AreEqual(1, (-3 * LongDecimal.Pi / 2).Sin());
 		Assert.AreEqual(0, (-LongDecimal.Pi * 2).Sin());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.PositiveInfinity.Sin()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Sin()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Sin()));
+		Assert.IsTrue(LongDecimal.PositiveInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Sin().IsNaN());
 		Assert.AreEqual(1, LongDecimal.Zero.Cos());
 		Assert.AreEqual(0, (LongDecimal.Pi / 2).Cos());
 		Assert.AreEqual(-1, LongDecimal.Pi.Cos());
@@ -1041,18 +1060,18 @@ public class LongDecimalTests
 		Assert.AreEqual(-1, (-LongDecimal.Pi).Cos());
 		Assert.AreEqual(0, (-3 * LongDecimal.Pi / 2).Cos());
 		Assert.AreEqual(1, (-LongDecimal.Pi * 2).Cos());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.PositiveInfinity.Cos()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Cos()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Cos()));
+		Assert.IsTrue(LongDecimal.PositiveInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Cos().IsNaN());
 		for (var i = 0; i < 10000; i++)
 		{
 			var r = Pow(2, random.NextDouble() * 128 - 64);
 			LongDecimal lm = new(r, MantissaLength);
-			if (LongDecimal.IsNaN(lm))
+			if (lm.IsNaN())
 			{
-				Assert.IsTrue(LongDecimal.IsNaN(lm.Sin()));
-				Assert.IsTrue(LongDecimal.IsNaN(lm.Cos()));
-				Assert.IsTrue(LongDecimal.IsNaN(lm.Tan()));
+				Assert.IsTrue(lm.Sin().IsNaN());
+				Assert.IsTrue(lm.Cos().IsNaN());
+				Assert.IsTrue(lm.Tan().IsNaN());
 			}
 			else
 			{

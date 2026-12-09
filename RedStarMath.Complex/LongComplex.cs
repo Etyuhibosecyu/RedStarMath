@@ -3,7 +3,36 @@
 public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplexNumber<LongReal, LongComplex>
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
-	private const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
+	public LongComplex(decimal op, int mantissaLength = LongReal.DefaultMantissaLength) : this(op.ToReal(), mantissaLength) { }
+
+	public LongComplex(double op, int mantissaLength = LongReal.MinMantissaLength)
+		: this(new LongReal(op, mantissaLength), new LongReal(0d, mantissaLength)) { }
+
+	public LongComplex(int op, int mantissaLength = LongReal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongComplex(uint op, int mantissaLength = LongReal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongComplex(long op, int mantissaLength = LongReal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongComplex(ulong op, int mantissaLength = LongReal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongComplex(MpzT op, int mantissaLength = LongReal.DefaultMantissaLength)
+		: this(new LongReal(op), mantissaLength) { }
+
+	public LongComplex(MpuT op, int mantissaLength = LongReal.DefaultMantissaLength)
+		: this(new LongReal(op), mantissaLength) { }
+
+	public LongComplex(UnsignedLongReal op, int mantissaLength = LongReal.AutoMantissaLength)
+		: this(new LongReal(op), mantissaLength) { }
+
+	public LongComplex(LongReal op, int mantissaLength = LongReal.AutoMantissaLength)
+		: this(new LongReal(op, mantissaLength), new LongReal(0d, mantissaLength)) { }
+
+	public LongComplex(Complex op, int mantissaLength = LongReal.MinMantissaLength)
+		: this(new LongReal(op.Real, mantissaLength), new LongReal(op.Imaginary, mantissaLength)) { }
+
+	public LongComplex(LongComplex op, int mantissaLength = LongReal.AutoMantissaLength)
+		: this(new LongReal(op.Real, mantissaLength), new LongReal(op.Imaginary, mantissaLength)) { }
 
 	public LongComplex(ReadOnlySpan<byte> bytes, int order) : this(bytes.Length < sizeof(int)
 #pragma warning disable IDE0079 // Удалить ненужное подавление
@@ -11,8 +40,10 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		|| BitConverter.ToInt32(bytes) is var realLength && (bytes = bytes[sizeof(int)..]).Length < realLength
 #pragma warning restore S1121
 #pragma warning restore IDE0079 // Удалить ненужное подавление
-		? throw new ArgumentException("Ошибка, слишком короткая последовательность байт для преобразования в этот тип.")
-		: new LongReal(bytes[..realLength], order), new LongReal(bytes[realLength..], order)) { }
+		? throw new ArgumentException(TooShort)
+		: new LongReal(bytes[..realLength], order), new LongReal(bytes[realLength..], order))
+	{
+	}
 
 	public static LongComplex AdditiveIdentity => Zero;
 	static Func<LongReal, LongReal, LongComplex> IComplexNumber<LongReal, LongComplex>.Creator =>
@@ -302,21 +333,29 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		LongReal.IsEvenInteger(value.Real) && value.Imaginary == LongReal.Zero;
 	public static bool IsFinite(LongComplex value) => LongReal.IsFinite(value.Real) && LongReal.IsFinite(value.Imaginary);
 	public static bool IsImaginaryNumber(LongComplex value) => value.Imaginary != LongReal.Zero;
-	public static bool IsInfinity(LongComplex value) => LongReal.IsInfinity(value.Real) || LongReal.IsInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число бесконечностью какого-либо знака (возвращает true или false).</summary>
+	public bool IsInfinity() => Real.IsInfinity() || Imaginary.IsInfinity();
+	public static bool IsInfinity(LongComplex value) => value.IsInfinity();
 	public static bool IsInteger(LongComplex value) => LongReal.IsInteger(value.Real) && value.Imaginary == LongReal.Zero;
-	public static bool IsNaN(LongComplex value) => LongReal.IsNaN(value.Real) || LongReal.IsNaN(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число неопределенностью (возвращает true или false).</summary>
+	public bool IsNaN() => Real.IsNaN() || Imaginary.IsNaN();
+	public static bool IsNaN(LongComplex value) => value.IsNaN();
 	public static bool IsNegative(LongComplex value) => value.Real < LongReal.Zero && value.Imaginary == LongReal.Zero;
-	public static bool IsNegativeInfinity(LongComplex value) =>
-		LongReal.IsNegativeInfinity(value.Real) && LongReal.IsNegativeInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число минус бесконечностью (возвращает true или false).</summary>
+	public bool IsNegativeInfinity() => Real.IsNegativeInfinity() && Imaginary.IsZero();
+	public static bool IsNegativeInfinity(LongComplex value) => value.IsNegativeInfinity();
 	public static bool IsNormal(LongComplex value) => LongReal.IsNormal(value.Real) && LongReal.IsNormal(value.Imaginary);
 	public static bool IsOddInteger(LongComplex value) => LongReal.IsOddInteger(value.Real) && value.Imaginary == LongReal.Zero;
 	public static bool IsPositive(LongComplex value) => value.Real > LongReal.Zero && value.Imaginary == LongReal.Zero;
-	public static bool IsPositiveInfinity(LongComplex value) =>
-		LongReal.IsPositiveInfinity(value.Real) && LongReal.IsPositiveInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число плюс бесконечностью (возвращает true или false).</summary>
+	public bool IsPositiveInfinity() => Real.IsPositiveInfinity() && Imaginary.IsZero();
+	public static bool IsPositiveInfinity(LongComplex value) => value.IsPositiveInfinity();
 	public static bool IsRealNumber(LongComplex value) => value.Imaginary == LongReal.Zero;
 	public static bool IsSubnormal(LongComplex value) =>
 		LongReal.IsSubnormal(value.Real) || LongReal.IsSubnormal(value.Imaginary);
-	public static bool IsZero(LongComplex value) => value.Real == LongReal.Zero && value.Imaginary == LongReal.Zero;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Real.IsZero() && Imaginary.IsZero();
+	public static bool IsZero(LongComplex value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -324,8 +363,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -339,8 +376,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм <paramref name="value"/>.
 	/// </returns>
@@ -358,8 +393,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -373,8 +406,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию <paramref name="base"/>.
 	/// </returns>
@@ -388,8 +419,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию <paramref name="base"/>.
 	/// </returns>
@@ -402,8 +431,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
@@ -417,8 +444,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 2.
 	/// </returns>
@@ -431,8 +456,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 10.
 	/// </returns>
@@ -445,8 +468,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
@@ -589,8 +610,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень данного числа.
 	/// </returns>
 	public LongComplex Sqrt() => IComplexNumber<LongReal, LongComplex>.SqrtInterface(this);
@@ -602,8 +621,6 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень <paramref name="value"/>.
 	/// </returns>
 	public static LongComplex Sqrt(LongComplex value) => IComplexNumber<LongReal, LongComplex>.SqrtInterface(value);
@@ -715,9 +732,9 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	{
 		result = value switch
 		{
-			byte n => new(n, 0),
+			byte n => new((int)n, 0),
 			short n => new(n, 0),
-			ushort n => new(n, 0),
+			ushort n => new((int)n, 0),
 			int n => new(n, 0),
 			uint n => new(n, 0),
 			long n => new(n, 0),
@@ -815,8 +832,21 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		return false;
 	}
 
-	public static implicit operator LongComplex(LongReal value) => new(value, LongReal.Zero);
-	public static implicit operator LongComplex(Complex value) => new(value.Real, value.Imaginary);
+	public static implicit operator LongComplex(byte value) => new((uint)value);
+	public static implicit operator LongComplex(short value) => new(value, LongReal.MinMantissaLength);
+	public static implicit operator LongComplex(ushort value) => new((uint)value, LongReal.MinMantissaLength);
+	public static implicit operator LongComplex(int value) => new(value, LongReal.MinMantissaLength);
+	public static implicit operator LongComplex(uint value) => new(value);
+	public static implicit operator LongComplex(long value) => new(value);
+	public static implicit operator LongComplex(ulong value) => new(value);
+	public static implicit operator LongComplex(MpzT value) => new(value);
+	public static implicit operator LongComplex(MpuT value) => new(value);
+	public static implicit operator LongComplex(float value) => new((double)value);
+	public static implicit operator LongComplex(double value) => new(value);
+	public static explicit operator LongComplex(decimal value) => new(value);
+	public static implicit operator LongComplex(UnsignedLongReal value) => new(value);
+	public static implicit operator LongComplex(LongReal value) => new(value);
+	public static implicit operator LongComplex(Complex value) => new(value);
 	public static implicit operator LongComplex(System.Numerics.Complex value) => new(value.Real, value.Imaginary);
 	public static explicit operator Complex(LongComplex value) => new((double)value.Real, (double)value.Imaginary);
 	public static explicit operator System.Numerics.Complex(LongComplex value) =>
@@ -854,16 +884,20 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		LongComplex right) => throw new NotSupportedException("Ошибка, остаток от деления не определен для комплексных чисел.");
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator {{"/>
 	public static LongComplex operator <<(LongComplex x, int shiftAmount) =>
-		new(x.Real << shiftAmount, x.Imaginary << shiftAmount);
+		new(LongReal.IsNaN(x.Imaginary) ? LongReal.NaN : x.Real << shiftAmount,
+			LongReal.IsNaN(x.Real) ? LongReal.NaN : x.Imaginary << shiftAmount);
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator {{"/>
 	public static LongComplex operator <<(LongComplex x, UnsignedLongReal shiftAmount) =>
-		new(x.Real << shiftAmount, x.Imaginary << shiftAmount);
+		new(LongReal.IsNaN(x.Imaginary) ? LongReal.NaN : x.Real << shiftAmount,
+			LongReal.IsNaN(x.Real) ? LongReal.NaN : x.Imaginary << shiftAmount);
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator }}"/>
 	public static LongComplex operator >>(LongComplex x, int shiftAmount) =>
-		new(x.Real >> shiftAmount, x.Imaginary >> shiftAmount);
+		new(LongReal.IsNaN(x.Imaginary) ? LongReal.NaN : x.Real >> shiftAmount,
+			LongReal.IsNaN(x.Real) ? LongReal.NaN : x.Imaginary >> shiftAmount);
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator }}"/>
 	public static LongComplex operator >>(LongComplex x, UnsignedLongReal shiftAmount) =>
-		new(x.Real >> shiftAmount, x.Imaginary >> shiftAmount);
+		new(LongReal.IsNaN(x.Imaginary) ? LongReal.NaN : x.Real >> shiftAmount,
+			LongReal.IsNaN(x.Real) ? LongReal.NaN : x.Imaginary >> shiftAmount);
 	public static LongComplex operator ++(LongComplex value) => new(value.Real + 1d, value.Imaginary);
 	public static LongComplex operator --(LongComplex value) => new(value.Real - 1d, value.Imaginary);
 	public static bool operator ==(LongReal left, LongComplex right) => right == left;

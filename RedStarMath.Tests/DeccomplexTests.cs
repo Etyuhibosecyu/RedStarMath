@@ -431,7 +431,7 @@ public class DeccomplexTests
 			var m2 = ConstructDecimal(bytes, random);
 			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
-			if (mc == 0)
+			if (mc.IsZero())
 				Assert.ThrowsExactly<DivideByZeroException>(() => mc.Reciproc());
 			else
 			{

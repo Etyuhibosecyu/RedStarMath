@@ -3,7 +3,58 @@
 public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) : IComplexNumber<LongDecimal, LongDeccomplex>
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
-	private const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
+	public LongDeccomplex(decimal op, int mantissaLength = LongDecimal.DefaultMantissaLength)
+		: this(new LongDecimal(op, mantissaLength), new LongDecimal(0m, mantissaLength)) { }
+
+	public LongDeccomplex(double op, int mantissaLength = LongDecimal.MinMantissaLength)
+		: this(new LongDecimal(op, mantissaLength), new LongDecimal(0m, mantissaLength)) { }
+
+	public LongDeccomplex(int op, int mantissaLength = LongDecimal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongDeccomplex(uint op, int mantissaLength = LongDecimal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongDeccomplex(long op, int mantissaLength = LongDecimal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongDeccomplex(ulong op, int mantissaLength = LongDecimal.MinMantissaLength) : this(new MpzT(op), mantissaLength) { }
+
+	public LongDeccomplex(MpzT op, int mantissaLength = LongDecimal.DefaultMantissaLength)
+		: this(new LongDecimal(op), mantissaLength) { }
+
+	public LongDeccomplex(MpuT op, int mantissaLength = LongDecimal.DefaultMantissaLength)
+		: this(new LongDecimal(op), mantissaLength) { }
+
+	public LongDeccomplex(UnsignedLongReal op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op), mantissaLength) { }
+
+	public LongDeccomplex(UnsignedLongDecimal op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op), mantissaLength) { }
+
+	public LongDeccomplex(LongReal op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op), mantissaLength) { }
+
+	public LongDeccomplex(LongDecimal op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op, mantissaLength), new LongDecimal(0m, mantissaLength)) { }
+
+	public LongDeccomplex(Complex op, int mantissaLength = LongDecimal.MinMantissaLength)
+		: this(new LongDecimal(op.Real, mantissaLength), new LongDecimal(op.Imaginary, mantissaLength)) { }
+
+	public LongDeccomplex(Deccomplex op, int mantissaLength = LongDecimal.DefaultMantissaLength)
+		: this(new LongDecimal(op.Real, mantissaLength), new LongDecimal(op.Imaginary, mantissaLength)) { }
+
+	public LongDeccomplex(LongComplex op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op.Real, mantissaLength), new LongDecimal(op.Imaginary, mantissaLength)) { }
+
+	public LongDeccomplex(LongDeccomplex op, int mantissaLength = LongDecimal.AutoMantissaLength)
+		: this(new LongDecimal(op.Real, mantissaLength), new LongDecimal(op.Imaginary, mantissaLength)) { }
+
+	public LongDeccomplex(ReadOnlySpan<byte> bytes, int order) : this(bytes.Length < sizeof(int)
+#pragma warning disable IDE0079 // Удалить ненужное подавление
+#pragma warning disable S1121
+		|| BitConverter.ToInt32(bytes) is var realLength && (bytes = bytes[sizeof(int)..]).Length < realLength
+#pragma warning restore S1121
+#pragma warning restore IDE0079 // Удалить ненужное подавление
+		? throw new ArgumentException(TooShort)
+		: new LongDecimal(bytes[..realLength], order), new LongDecimal(bytes[realLength..], order)) { }
 
 	public static LongDeccomplex AdditiveIdentity => Zero;
 	static Func<LongDecimal, LongDecimal, LongDeccomplex> IComplexNumber<LongDecimal, LongDeccomplex>.Creator =>
@@ -298,25 +349,32 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	public static bool IsFinite(LongDeccomplex value) =>
 		LongDecimal.IsFinite(value.Real) && LongDecimal.IsFinite(value.Imaginary);
 	public static bool IsImaginaryNumber(LongDeccomplex value) => value.Imaginary != LongDecimal.Zero;
-	public static bool IsInfinity(LongDeccomplex value) =>
-		LongDecimal.IsInfinity(value.Real) || LongDecimal.IsInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число бесконечностью какого-либо знака (возвращает true или false).</summary>
+	public bool IsInfinity() => Real.IsInfinity() || Imaginary.IsInfinity();
+	public static bool IsInfinity(LongDeccomplex value) => value.IsInfinity();
 	public static bool IsInteger(LongDeccomplex value) =>
 		LongDecimal.IsInteger(value.Real) && value.Imaginary == LongDecimal.Zero;
-	public static bool IsNaN(LongDeccomplex value) => LongDecimal.IsNaN(value.Real) || LongDecimal.IsNaN(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число неопределенностью (возвращает true или false).</summary>
+	public bool IsNaN() => Real.IsNaN() || Imaginary.IsNaN();
+	public static bool IsNaN(LongDeccomplex value) => value.IsNaN();
 	public static bool IsNegative(LongDeccomplex value) => value.Real < LongDecimal.Zero && value.Imaginary == LongDecimal.Zero;
-	public static bool IsNegativeInfinity(LongDeccomplex value) =>
-		LongDecimal.IsNegativeInfinity(value.Real) && LongDecimal.IsNegativeInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число минус бесконечностью (возвращает true или false).</summary>
+	public bool IsNegativeInfinity() => Real.IsNegativeInfinity() && Imaginary.IsZero();
+	public static bool IsNegativeInfinity(LongDeccomplex value) => value.IsNegativeInfinity();
 	public static bool IsNormal(LongDeccomplex value) =>
 		LongDecimal.IsNormal(value.Real) && LongDecimal.IsNormal(value.Imaginary);
 	public static bool IsOddInteger(LongDeccomplex value) =>
 		LongDecimal.IsOddInteger(value.Real) && value.Imaginary == LongDecimal.Zero;
 	public static bool IsPositive(LongDeccomplex value) => value.Real > LongDecimal.Zero && value.Imaginary == LongDecimal.Zero;
-	public static bool IsPositiveInfinity(LongDeccomplex value) =>
-		LongDecimal.IsPositiveInfinity(value.Real) && LongDecimal.IsPositiveInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число плюс бесконечностью (возвращает true или false).</summary>
+	public bool IsPositiveInfinity() => Real.IsPositiveInfinity() && Imaginary.IsZero();
+	public static bool IsPositiveInfinity(LongDeccomplex value) => value.IsPositiveInfinity();
 	public static bool IsRealNumber(LongDeccomplex value) => value.Imaginary == LongDecimal.Zero;
 	public static bool IsSubnormal(LongDeccomplex value) =>
 		LongDecimal.IsSubnormal(value.Real) || LongDecimal.IsSubnormal(value.Imaginary);
-	public static bool IsZero(LongDeccomplex value) => value.Real == LongDecimal.Zero && value.Imaginary == LongDecimal.Zero;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Real.IsZero() && Imaginary.IsZero();
+	public static bool IsZero(LongDeccomplex value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -324,8 +382,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -339,8 +395,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм <paramref name="value"/>.
 	/// </returns>
@@ -358,8 +412,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -373,8 +425,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию <paramref name="base"/>.
 	/// </returns>
@@ -388,8 +438,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию <paramref name="base"/>.
 	/// </returns>
@@ -402,8 +450,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
@@ -417,8 +463,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 2.
 	/// </returns>
@@ -431,8 +475,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 10.
 	/// </returns>
@@ -445,8 +487,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
@@ -592,8 +632,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень данного числа.
 	/// </returns>
 	public LongDeccomplex Sqrt() => IComplexNumber<LongDecimal, LongDeccomplex>.SqrtInterface(this);
@@ -605,8 +643,6 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень <paramref name="value"/>.
 	/// </returns>
 	public static LongDeccomplex Sqrt(LongDeccomplex value) => IComplexNumber<LongDecimal, LongDeccomplex>.SqrtInterface(value);
@@ -734,11 +770,29 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary) :
 	public static bool TryParse(string s, [MaybeNullWhen(false)] out LongDeccomplex result) =>
 		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 
-	public static implicit operator LongDeccomplex(LongDecimal value) => new(value, LongDecimal.Zero);
-	public static implicit operator LongDeccomplex(Complex value) => new(value.Real, value.Imaginary);
-	public static implicit operator LongDeccomplex(Deccomplex value) => new(value.Real, value.Imaginary);
-	public static implicit operator LongDeccomplex(LongComplex value) => new(value.Real, value.Imaginary);
+	public static implicit operator LongDeccomplex(byte value) => new((uint)value);
+	public static implicit operator LongDeccomplex(short value) => new(value, LongDecimal.MinMantissaLength);
+	public static implicit operator LongDeccomplex(ushort value) => new((uint)value, LongDecimal.MinMantissaLength);
+	public static implicit operator LongDeccomplex(int value) => new(value, LongDecimal.MinMantissaLength);
+	public static implicit operator LongDeccomplex(uint value) => new(value);
+	public static implicit operator LongDeccomplex(long value) => new(value);
+	public static implicit operator LongDeccomplex(ulong value) => new(value);
+	public static implicit operator LongDeccomplex(MpzT value) => new(value);
+	public static implicit operator LongDeccomplex(MpuT value) => new(value);
+	public static implicit operator LongDeccomplex(float value) => new((double)value);
+	public static implicit operator LongDeccomplex(double value) => new(value);
+	public static implicit operator LongDeccomplex(decimal value) => new(value, LongDecimal.MinMantissaLength);
+	public static implicit operator LongDeccomplex(UnsignedLongReal value) => new(new LongReal(value));
+	public static implicit operator LongDeccomplex(UnsignedLongDecimal value) => new(value);
+	public static implicit operator LongDeccomplex(LongReal value) => new(value);
+	public static implicit operator LongDeccomplex(LongDecimal value) => new(value);
+	public static implicit operator LongDeccomplex(Complex value) => new(value);
+	public static implicit operator LongDeccomplex(Deccomplex value) => new(value);
+	public static implicit operator LongDeccomplex(LongComplex value) => new(value);
 	public static implicit operator LongDeccomplex(System.Numerics.Complex value) => new(value.Real, value.Imaginary);
+	public static explicit operator Complex(LongDeccomplex value) => new((double)value.Real, (double)value.Imaginary);
+	public static explicit operator Deccomplex(LongDeccomplex value) => new((decimal)value.Real, (decimal)value.Imaginary);
+	public static explicit operator LongComplex(LongDeccomplex value) => new((LongReal)value.Real, (LongReal)value.Imaginary);
 	public static explicit operator System.Numerics.Complex(LongDeccomplex value) =>
 		new((double)value.Real, (double)value.Imaginary);
 

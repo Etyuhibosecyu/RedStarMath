@@ -372,7 +372,7 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 			{
 				var blDiff = Compute(xDecLength, yDecLength, ComputeOperation.Subtract);
 				MpuT mSum;
-				if (blDiff.e is null && blDiff.m == 0)
+				if (blDiff.e is null && Mpir.MpuCmpSi(blDiff.m, 0) == 0)
 				{
 					newE = Compute(x.e, xmlDiff, ComputeOperation.Subtract);
 					newE = Compute(newE, (long)mantissaLength << 1, ComputeOperation.ChangeML);
@@ -399,7 +399,7 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 			{
 				var blDiff = Compute(xDecLength, yDecLength, ComputeOperation.Subtract);
 				MpuT mSum;
-				if (blDiff.e is null && blDiff.m == 0)
+				if (blDiff.e is null && Mpir.MpuCmpSi(blDiff.m, 0) == 0)
 				{
 					newE = Compute(y.e, ymlDiff, ComputeOperation.Subtract);
 					newE = Compute(newE, (long)mantissaLength << 1, ComputeOperation.ChangeML);
@@ -458,7 +458,7 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 			else if (Compute(x.e, y.e, ComputeOperation.Compare).m == 1)
 			{
 				var mDiff = x.m - y.m;
-				if (mDiff == 0)
+				if (Mpir.MpuCmpSi(mDiff, 0) == 0)
 					return new(MpuT.Zero, null, mantissaLength);
 				var shiftAmount = mantissaLength - mDiff.DecLength + 1;
 				if (Mpir.MpuCmpSi(Compute(x.e, shiftAmount, ComputeOperation.Compare).m, 1) <= 0)
@@ -742,7 +742,9 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 	public static bool IsPow2(UnsignedLongDecimal value) => value.PopCount() == 1;
 	public static bool IsRealNumber(UnsignedLongDecimal value) => true;
 	public static bool IsSubnormal(UnsignedLongDecimal value) => value.e is null;
-	public static bool IsZero(UnsignedLongDecimal value) => Mpir.MpuCmpSi(value.m, 0) == 0 && value.e is null;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Mpir.MpuCmpSi(m, 0) == 0 && e is null;
+	public static bool IsZero(UnsignedLongDecimal value) => value.IsZero();
 
 	public static UnsignedLongDecimal Log2(UnsignedLongDecimal value)
 	{

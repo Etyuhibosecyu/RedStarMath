@@ -260,7 +260,7 @@ public class LongRealTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongReal lr2 = new(r2, MantissaLength);
-			if (LongReal.IsNaN(lr) || LongReal.IsNaN(lr2) || lr == 0 && lr2 == 0)
+			if (lr.IsNaN() || lr2.IsNaN() || lr.IsZero() && lr2.IsZero())
 				Assert.IsTrue(LongReal.IsNaN(LongReal.Atan2(lr, lr2)));
 			else
 				Assert.IsLessThanOrEqualTo(Math.Shift(1d, -52), Abs(Atan2(r, r2) - (double)LongReal.Atan2(lr, lr2)));
@@ -345,7 +345,7 @@ public class LongRealTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongReal lr2 = new(r2, (int)Round(MantissaLength * (random.NextDouble() * 2 - 1)));
-			if (LongReal.IsNaN(lr) || LongReal.IsNaN(lr2))
+			if (lr.IsNaN() || lr2.IsNaN())
 				Assert.AreEqual(int.MinValue, lr.CompareTo(lr2));
 			else
 				Assert.AreEqual(Sign(r.CompareTo(r2)), Sign(lr.CompareTo(lr2)));
@@ -494,9 +494,9 @@ public class LongRealTests
 			}
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			LongReal lr2 = new(r2, MantissaLength);
-			if (LongReal.IsNaN(lr) || LongReal.IsNaN(lr2))
+			if (lr.IsNaN() || lr2.IsNaN())
 				Assert.IsTrue(LongReal.IsNaN(LongReal.GeometricMean(lr, lr2)));
-			else if (lr == 0 || lr2 == 0)
+			else if (lr.IsZero() || lr2.IsZero())
 				Assert.IsTrue(LongReal.IsZero(LongReal.GeometricMean(lr, lr2)));
 			else if (lr < 0 ^ lr2 < 0)
 				Assert.IsTrue(LongReal.IsNaN(LongReal.GeometricMean(lr, lr2)));
@@ -531,8 +531,8 @@ public class LongRealTests
 	{
 		Assert.AreEqual(LongReal.NegativeInfinity, LongReal.Zero.Log());
 		Assert.AreEqual(LongReal.PositiveInfinity, LongReal.PositiveInfinity.Log());
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NegativeInfinity.Log()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NaN.Log()));
+		Assert.IsTrue(LongReal.NegativeInfinity.Log().IsNaN());
+		Assert.IsTrue(LongReal.NaN.Log().IsNaN());
 		Assert.AreEqual(LongReal.Zero, LongReal.One.Log());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -545,8 +545,8 @@ public class LongRealTests
 				bytes.ResizeLeft(8);
 			var r = BitConverter.ToDouble(bytes.AsSpan());
 			LongReal lr = new(r, MantissaLength);
-			if (LongReal.IsNaN(lr))
-				Assert.IsTrue(LongReal.IsNaN(lr.Log()));
+			if (lr.IsNaN())
+				Assert.IsTrue(lr.Log().IsNaN());
 			else
 				Assert.AreEqual(Log(r), (double)lr.Log());
 		}
@@ -621,7 +621,7 @@ public class LongRealTests
 		Assert.AreEqual(LongReal.PositiveInfinity, LongReal.Zero.Reciproc());
 		Assert.AreEqual(LongReal.Zero, LongReal.PositiveInfinity.Reciproc());
 		Assert.AreEqual(LongReal.Zero, LongReal.NegativeInfinity.Reciproc());
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NaN.Reciproc()));
+		Assert.IsTrue(LongReal.NaN.Reciproc().IsNaN());
 		Assert.AreEqual(LongReal.One, LongReal.One.Reciproc());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -692,8 +692,8 @@ public class LongRealTests
 	{
 		Assert.AreEqual(LongReal.Zero, LongReal.Zero.Sqrt());
 		Assert.AreEqual(LongReal.PositiveInfinity, LongReal.PositiveInfinity.Sqrt());
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NegativeInfinity.Sqrt()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NaN.Sqrt()));
+		Assert.IsTrue(LongReal.NegativeInfinity.Sqrt().IsNaN());
+		Assert.IsTrue(LongReal.NaN.Sqrt().IsNaN());
 		Assert.AreEqual(LongReal.One, LongReal.One.Sqrt());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -706,7 +706,7 @@ public class LongRealTests
 				bytes.ResizeLeft(8);
 			var r = BitConverter.ToDouble(bytes.AsSpan());
 			LongReal lr = new(r, MantissaLength);
-			if (LongReal.IsNaN(lr))
+			if (lr.IsNaN())
 				Assert.IsTrue(LongReal.IsNaN(LongReal.Sqrt(lr)));
 			else
 				Assert.AreEqual(Sqrt(r), (double)LongReal.Sqrt(lr));
@@ -750,7 +750,7 @@ public class LongRealTests
 			};
 			LongReal lr2 = new(lr.ToByteArray(order, false), order, mantissaLength);
 			LongReal lr3 = new(lr.ToByteArray(order), order);
-			Assert.IsTrue(LongReal.IsNaN(lr) && LongReal.IsNaN(lr2) && LongReal.IsNaN(lr3) || lr.Equals(lr2) && lr.Equals(lr3));
+			Assert.IsTrue(lr.IsNaN() && lr2.IsNaN() && lr3.IsNaN() || lr.Equals(lr2) && lr.Equals(lr3));
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
@@ -850,9 +850,9 @@ public class LongRealTests
 		Assert.AreEqual(0, (-LongReal.Pi).Sin());
 		Assert.AreEqual(1, (-3 * LongReal.Pi >> 1).Sin());
 		Assert.AreEqual(0, (-LongReal.Pi << 1).Sin());
-		Assert.IsTrue(LongReal.IsNaN(LongReal.PositiveInfinity.Sin()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NegativeInfinity.Sin()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NaN.Sin()));
+		Assert.IsTrue(LongReal.PositiveInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongReal.NegativeInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongReal.NaN.Sin().IsNaN());
 		Assert.AreEqual(1, LongReal.Zero.Cos());
 		Assert.AreEqual(0, (LongReal.Pi >> 1).Cos());
 		Assert.AreEqual(-1, LongReal.Pi.Cos());
@@ -862,19 +862,19 @@ public class LongRealTests
 		Assert.AreEqual(-1, (-LongReal.Pi).Cos());
 		Assert.AreEqual(0, (-3 * LongReal.Pi >> 1).Cos());
 		Assert.AreEqual(1, (-LongReal.Pi << 1).Cos());
-		Assert.IsTrue(LongReal.IsNaN(LongReal.PositiveInfinity.Cos()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NegativeInfinity.Cos()));
-		Assert.IsTrue(LongReal.IsNaN(LongReal.NaN.Cos()));
+		Assert.IsTrue(LongReal.PositiveInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongReal.NegativeInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongReal.NaN.Cos().IsNaN());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		for (var i = 0; i < 10000; i++)
 		{
 			var r = Pow(2, random.NextDouble() * 128 - 64);
 			LongReal lr = new(r, MantissaLength);
-			if (LongReal.IsNaN(lr))
+			if (lr.IsNaN())
 			{
-				Assert.IsTrue(LongReal.IsNaN(lr.Sin()));
-				Assert.IsTrue(LongReal.IsNaN(lr.Cos()));
-				Assert.IsTrue(LongReal.IsNaN(lr.Tan()));
+				Assert.IsTrue(lr.Sin().IsNaN());
+				Assert.IsTrue(lr.Cos().IsNaN());
+				Assert.IsTrue(lr.Tan().IsNaN());
 			}
 			else
 			{

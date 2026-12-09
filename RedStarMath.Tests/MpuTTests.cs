@@ -188,7 +188,7 @@ public class MpuTTests
 	{
 		MpuT a = new(10U);
 		var b = -20;
-		MpzT result = a + b;
+		var result = a + b;
 		Assert.AreEqual(-10, result);
 	}
 
@@ -206,7 +206,7 @@ public class MpuTTests
 	{
 		MpuT a = new(0U);
 		var b = -1;
-		MpzT result = a + b;
+		var result = a + b;
 		Assert.AreEqual(-1, result);
 	}
 

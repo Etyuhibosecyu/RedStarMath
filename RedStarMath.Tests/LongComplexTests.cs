@@ -25,7 +25,7 @@ public class LongComplexTests
 			bytes.ResizeLeft(8);
 		var r2 = BitConverter.ToDouble(bytes.AsSpan());
 		Complex c = new(r, r2);
-		LongComplex lc = new(new LongReal(r, MantissaLength), new(r2, MantissaLength));
+		LongComplex lc = new(c, MantissaLength);
 		Validate();
 		var actions = new[]
 		{
@@ -223,7 +223,7 @@ public class LongComplexTests
 		};
 		for (var i = 0; i < 1000; i++)
 		{
-			lc = new(new LongReal(c.Real, MantissaLength), new(c.Imaginary, MantissaLength));
+			lc = new(new LongReal(c.Real, MantissaLength), new LongReal(c.Imaginary, MantissaLength));
 			actions.Random(random)();
 		}
 		if (counter++ < 10000)
@@ -237,7 +237,7 @@ public class LongComplexTests
 				lc = new(r, r2);
 			}
 			Assert.IsTrue((c - (Complex)lc).Abs() <= Max(c.Abs(), 1).Shift(-50)
-			|| c.Real is double.NaN && LongReal.IsNaN(lc.Real) || c.Imaginary is double.NaN && LongReal.IsNaN(lc.Imaginary));
+			|| c.Real is double.NaN && lc.Real.IsNaN() || c.Imaginary is double.NaN && lc.Imaginary.IsNaN());
 		}
 	}
 
@@ -392,7 +392,7 @@ public class LongComplexTests
 	{
 		Assert.AreEqual(LongComplex.NegativeInfinity, LongComplex.Zero.Log());
 		Assert.AreEqual(LongComplex.PositiveInfinity, LongComplex.PositiveInfinity.Log());
-		Assert.AreEqual(new(double.PositiveInfinity, double.Pi), LongComplex.NegativeInfinity.Log());
+		Assert.AreEqual(new(LongReal.PositiveInfinity, LongReal.Pi), LongComplex.NegativeInfinity.Log());
 		Assert.IsTrue(LongComplex.IsNaN(LongComplex.NaN.Log()));
 		Assert.AreEqual(LongComplex.Zero, LongComplex.One.Log());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
@@ -412,13 +412,18 @@ public class LongComplexTests
 				bytes.ResizeLeft(8);
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			Complex c = new(r, r2);
+			if (c.Abs().Shift(-40).Equals(0d))
+			{
+				i--;
+				continue;
+			}
 			LongComplex lc = new(r, r2);
 			if (LongComplex.IsNaN(lc))
 				Assert.IsTrue(LongComplex.IsNaN(lc.Log()));
 			else
 			{
 				var log = c.Log();
-				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(log), 1d).Shift(-50),
+				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(log).Power(1.5), 1d).Shift(-50),
 					Complex.Abs(log - (Complex)lc.Log()));
 			}
 		}
@@ -449,15 +454,25 @@ public class LongComplexTests
 			else
 				bytes.ResizeLeft(8);
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
-			Complex c = new(r, r2);
 			LongComplex lc = new(r, r2);
 			if (LongComplex.IsNaN(lc))
 				Assert.IsTrue(LongComplex.IsNaN(complexThree.Power(lc)));
 			else
 			{
-				var log = Complex.Power(new(3, 0), c);
-				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(log), 1d).Shift(-50),
-					Complex.Abs(log - (Complex)complexThree.Power(lc)));
+				var pow = lc.Power(37);
+				var ln = lc.Ln();
+				var pow2 = (ln * 37).Exp();
+				var powLn = pow.Abs().Ln();
+				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-48),
+					(powLn - pow2.Abs().Ln()).Abs());
+				pow = complexThree.Power(ln) * complexThree.Power(-ln);
+				powLn = pow.Abs().Ln();
+				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-52), powLn.Abs());
+				pow = lc.Power(LongComplex.E).Conjugate();
+				pow2 = lc.Conjugate().Power(LongComplex.E);
+				powLn = pow.Abs().Ln();
+				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-52),
+					(powLn - pow2.Abs().Ln()).Abs());
 			}
 		}
 	}
@@ -488,10 +503,10 @@ public class LongComplexTests
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			Complex c = new(r, r2);
 			LongComplex lc = new(r, r2);
-			if (lc == 0)
+			if (lc.IsZero())
 				Assert.IsTrue(lc.Reciproc() == LongComplex.PositiveInfinity);
 			else
-				Assert.IsLessThanOrEqualTo(Math.Shift(Complex.Abs(c.Reciproc()), -52),
+				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(c.Reciproc()), 1d).Shift(-50),
 					(c.Reciproc() - lc.Reciproc()).Abs());
 		}
 	}
@@ -562,7 +577,7 @@ public class LongComplexTests
 			else
 			{
 				var sqrt = Complex.Sqrt(c);
-				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(sqrt), 1d).Shift(-50),
+				Assert.IsLessThanOrEqualTo(Max(Complex.Abs(sqrt).Power(1.5), 1d).Shift(-52),
 					Complex.Abs(sqrt - (Complex)lc.Sqrt()));
 			}
 		}

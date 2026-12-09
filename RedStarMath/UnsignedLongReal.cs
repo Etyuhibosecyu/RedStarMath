@@ -117,6 +117,11 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			e = new UnsignedLongReal(bytes.Slice(eStart, bytes.Length - mantissaByteLength), order, mantissaLength)
 				is var num && num > 0 ? num : null;
 		}
+		var bitLength = m.BitLength;
+		if (bitLength <= MantissaLength)
+			return;
+		var shiftAmount = bitLength - MantissaLength;
+		m = m.ShiftRightRound(shiftAmount);
 	}
 
 	~UnsignedLongReal() => Dispose();
@@ -268,7 +273,7 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			if (x.e is null)
 				return new((MpuT)(Math.Sign(x.m.CompareTo(y.MantissaOverflow + y.m << (int)y.e! - 1)) + MpuT.One), null);
 			else if (y.e is null)
-				return new((MpuT)(Math.Sign((x.MantissaOverflow + x.m << (int)x.e! - 1).CompareTo(y.m)) + MpuT.One), null);
+				return new((MpuT)(Math.Sign((x.MantissaOverflow + x.m << (int)x.e - 1).CompareTo(y.m)) + MpuT.One), null);
 			var mlDiff = x.MantissaLength - y.MantissaLength;
 			if (mlDiff >= 0)
 				return new((MpuT)(Math.Sign(x.m.CompareTo(y.m << mlDiff)) + MpuT.One), null);
@@ -280,22 +285,23 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 				return x;
 			mlDiff = mantissaLength - x.MantissaLength;
 			var xMantissaOverfow = x.MantissaOverflow;
+			UnsignedLongReal newE;
 			if (mlDiff > 0)
 			{
 				if (x.e is null)
 					return new(x.m, mantissaLength);
 				else if (Mpir.MpuCmpSi(Compute(x.e, mlDiff, ComputeOperation.Compare).m, 1) <= 0)
 					return new(xMantissaOverfow + x.m << (int)x.e - 1, mantissaLength);
-				else
-					return new(x.m << mlDiff, Compute(x.e, mlDiff, ComputeOperation.Subtract), mantissaLength);
+				newE = Compute(x.e, (long)mantissaLength << 1 | 1, ComputeOperation.ChangeML);
+				return new(x.m << mlDiff, Compute(newE, mlDiff, ComputeOperation.Subtract), mantissaLength);
 			}
 			else
 			{
 				mlDiff = -mlDiff;
 				if (x.e is null)
 					return new(x.m, mantissaLength);
-				else
-					return new(x.m.ShiftRightRound(mlDiff), Compute(x, mlDiff, ComputeOperation.Add), mantissaLength);
+				newE = Compute(x.e, (long)mantissaLength << 1 | 1, ComputeOperation.ChangeML);
+				return new(x.m.ShiftRightRound(mlDiff), Compute(newE, mlDiff, ComputeOperation.Add), mantissaLength);
 			}
 			case ComputeOperation.Add:
 			mantissaLength = Math.Max(x.MantissaLength, y.MantissaLength);
@@ -312,7 +318,6 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			xBitLength = Compute(x, null!, ComputeOperation.BitLength);
 			yBitLength = Compute(y, null!, ComputeOperation.BitLength);
 			var yMantissaOverflow = y.MantissaOverflow;
-			UnsignedLongReal newE;
 			if (x.e is null || Mpir.MpuCmpSi(Compute(xBitLength, mantissaLength, ComputeOperation.Compare).m, 1) <= 0
 				&& Mpir.MpuCmpSi(Compute(yBitLength, mantissaLength, ComputeOperation.Compare).m, 1) <= 0)
 			{
@@ -343,7 +348,7 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			else if (Mpir.MpuCmpSi(Compute(x.e, y.e, ComputeOperation.Compare).m, 1) >= 0)
 			{
 				var blDiff = Compute(xBitLength, yBitLength, ComputeOperation.Subtract);
-				if (blDiff.e is null && blDiff.m == 0)
+				if (blDiff.e is null && Mpir.MpuCmpSi(blDiff.m, 0) == 0)
 				{
 					newE = Compute(Compute(x.e, One, ComputeOperation.Add), xmlDiff, ComputeOperation.Subtract);
 					newE = Compute(newE, (long)mantissaLength << 1, ComputeOperation.ChangeML);
@@ -365,7 +370,7 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			else
 			{
 				var blDiff = Compute(xBitLength, yBitLength, ComputeOperation.Subtract);
-				if (blDiff.e is null && blDiff.m == 0)
+				if (blDiff.e is null && Mpir.MpuCmpSi(blDiff.m, 0) == 0)
 				{
 					newE = Compute(y.e, ymlDiff - 1, ComputeOperation.Subtract);
 					newE = Compute(newE, (long)mantissaLength << 1, ComputeOperation.ChangeML);
@@ -422,7 +427,7 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 			else if (Compute(x.e, y.e, ComputeOperation.Compare).m == 1)
 			{
 				var mDiff = x.m - y.m;
-				if (mDiff == 0)
+				if (Mpir.MpuCmpSi(mDiff, 0) == 0)
 					return new(MpuT.Zero, null, mantissaLength);
 				var shiftAmount = mantissaLength - mDiff.BitLength + 1;
 				if (Mpir.MpuCmpSi(Compute(x.e, shiftAmount, ComputeOperation.Compare).m, 1) <= 0)
@@ -707,7 +712,9 @@ public sealed class UnsignedLongReal : IUnsignedLongReal<UnsignedLongReal>
 	public static bool IsPow2(UnsignedLongReal value) => value.PopCount() == 1;
 	public static bool IsRealNumber(UnsignedLongReal value) => true;
 	public static bool IsSubnormal(UnsignedLongReal value) => value.e is null;
-	public static bool IsZero(UnsignedLongReal value) => Mpir.MpuCmpSi(value.m, 0) == 0 && value.e is null;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Mpir.MpuCmpSi(m, 0) == 0 && e is null;
+	public static bool IsZero(UnsignedLongReal value) => value.IsZero();
 
 	public static UnsignedLongReal Log2(UnsignedLongReal value)
 	{

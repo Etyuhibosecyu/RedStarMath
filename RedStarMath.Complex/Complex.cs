@@ -5,7 +5,7 @@ global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
 global using System.Numerics;
 global using static NStar.Core.Extents;
-global using static RedStarMath.Math;
+global using static RedStarMath.IComplexNumber<double, RedStarMath.Complex>;
 
 namespace RedStarMath;
 /// <summary>
@@ -18,10 +18,8 @@ namespace RedStarMath;
 public readonly struct Complex(double real, double imaginary) : IComplexNumber<double, Complex>
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
-	private const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
-
 	public Complex(ReadOnlySpan<byte> bytes, int order) : this(bytes.Length < sizeof(double) << 1
-		? throw new ArgumentException("Ошибка, слишком короткая последовательность байт для преобразования в этот тип.")
+		? throw new ArgumentException(TooShort)
 		: BitConverter.ToDouble(bytes), BitConverter.ToDouble(bytes[sizeof(double)..])) => _ = order;
 
 	public static Complex AdditiveIdentity => Zero;
@@ -316,20 +314,28 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	public static bool IsEvenInteger(Complex value) => double.IsEvenInteger(value.Real) && value.Imaginary == 0d;
 	public static bool IsFinite(Complex value) => double.IsFinite(value.Real) && double.IsFinite(value.Imaginary);
 	public static bool IsImaginaryNumber(Complex value) => value.Imaginary != 0d;
-	public static bool IsInfinity(Complex value) => double.IsInfinity(value.Real) || double.IsInfinity(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число бесконечностью какого-либо знака (возвращает true или false).</summary>
+	public bool IsInfinity() => double.IsInfinity(Real) || double.IsInfinity(Imaginary);
+	public static bool IsInfinity(Complex value) => value.IsInfinity();
 	public static bool IsInteger(Complex value) => double.IsInteger(value.Real) && value.Imaginary == 0d;
-	public static bool IsNaN(Complex value) => double.IsNaN(value.Real) || double.IsNaN(value.Imaginary);
+	/// <summary>Проверяет, является ли данное число неопределенностью (возвращает true или false).</summary>
+	public bool IsNaN() => double.IsNaN(Real) || double.IsNaN(Imaginary);
+	public static bool IsNaN(Complex value) => value.IsNaN();
 	public static bool IsNegative(Complex value) => value.Real < 0d && value.Imaginary == 0d;
-	public static bool IsNegativeInfinity(Complex value) =>
-		double.IsNegativeInfinity(value.Real) && value.Imaginary == 0d;
+	/// <summary>Проверяет, является ли данное число минус бесконечностью (возвращает true или false).</summary>
+	public bool IsNegativeInfinity() => double.IsNegativeInfinity(Real) && Imaginary == 0d;
+	public static bool IsNegativeInfinity(Complex value) => value.IsNegativeInfinity();
 	public static bool IsNormal(Complex value) => double.IsNormal(value.Real) && double.IsNormal(value.Imaginary);
 	public static bool IsOddInteger(Complex value) => double.IsOddInteger(value.Real) && value.Imaginary == 0d;
 	public static bool IsPositive(Complex value) => value.Real > 0d && value.Imaginary == 0d;
-	public static bool IsPositiveInfinity(Complex value) =>
-		double.IsPositiveInfinity(value.Real) && value.Imaginary == 0d;
+	/// <summary>Проверяет, является ли данное число плюс бесконечностью (возвращает true или false).</summary>
+	public bool IsPositiveInfinity() => double.IsPositiveInfinity(Real) && Imaginary == 0d;
+	public static bool IsPositiveInfinity(Complex value) => value.IsPositiveInfinity();
 	public static bool IsRealNumber(Complex value) => value.Imaginary == 0d;
 	public static bool IsSubnormal(Complex value) => double.IsSubnormal(value.Real) || double.IsSubnormal(value.Imaginary);
-	public static bool IsZero(Complex value) => value.Real == 0d && value.Imaginary == 0d;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Real == 0d && Imaginary == 0d;
+	public static bool IsZero(Complex value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -337,8 +343,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -352,8 +356,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм <paramref name="value"/>.
 	/// </returns>
@@ -371,8 +373,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -386,8 +386,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию <paramref name="base"/>.
 	/// </returns>
@@ -401,8 +399,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию <paramref name="base"/>.
 	/// </returns>
@@ -414,8 +410,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
@@ -428,8 +422,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 2.
 	/// </returns>
@@ -441,8 +433,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 10.
 	/// </returns>
@@ -455,8 +445,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
@@ -599,8 +587,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень данного числа.
 	/// </returns>
 	public Complex Sqrt() => IComplexNumber<double, Complex>.SqrtInterface(this);
@@ -612,8 +598,6 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень <paramref name="value"/>.
 	/// </returns>
 	public static Complex Sqrt(Complex value) => IComplexNumber<double, Complex>.SqrtInterface(value);

@@ -5,10 +5,8 @@ namespace RedStarMath;
 public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNumber<decimal, Deccomplex>
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
-	private const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
-
 	public Deccomplex(ReadOnlySpan<byte> bytes, int order) : this(bytes.Length < sizeof(decimal) << 1
-		? throw new ArgumentException("Ошибка, слишком короткая последовательность байт для преобразования в этот тип.")
+		? throw new ArgumentException(TooShort)
 #pragma warning disable IDE0079 // Удалить ненужное подавление
 #pragma warning disable S1121
 		: new decimal([BitConverter.ToInt32(bytes), BitConverter.ToInt32(bytes = bytes[4..]),
@@ -308,7 +306,9 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	public static bool IsPositiveInfinity(Deccomplex value) => false;
 	public static bool IsRealNumber(Deccomplex value) => value.Imaginary == 0m;
 	public static bool IsSubnormal(Deccomplex value) => false;
-	public static bool IsZero(Deccomplex value) => value.Real == 0m && value.Imaginary == 0m;
+	/// <summary>Проверяет, является ли данное число нулем (возвращает true или false).</summary>
+	public bool IsZero() => Real == 0m && Imaginary == 0m;
+	public static bool IsZero(Deccomplex value) => value.IsZero();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -316,8 +316,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -331,8 +329,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм <paramref name="value"/>.
 	/// </returns>
@@ -350,8 +346,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
@@ -365,8 +359,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию <paramref name="base"/>.
 	/// </returns>
@@ -380,8 +372,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию <paramref name="base"/>.
 	/// </returns>
@@ -394,8 +384,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
@@ -408,8 +396,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 2.
 	/// </returns>
@@ -421,8 +407,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 10.
 	/// </returns>
@@ -435,8 +419,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - минус бесконечность;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
@@ -578,8 +560,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень данного числа.
 	/// </returns>
 	public Deccomplex Sqrt() => IComplexNumber<decimal, Deccomplex>.SqrtInterface(this);
@@ -591,8 +571,6 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// <returns>
 	/// Для нуля - ноль;<br />
 	/// для плюс бесконечности - плюс бесконечность;<br />
-	/// для минус бесконечности и неопределенности - неопределенность;<br />
-	/// для отрицательных чисел - неопределенность;<br />
 	/// в остальных случаях - арифметический квадратный корень <paramref name="value"/>.
 	/// </returns>
 	public static Deccomplex Sqrt(Deccomplex value) => IComplexNumber<decimal, Deccomplex>.SqrtInterface(value);

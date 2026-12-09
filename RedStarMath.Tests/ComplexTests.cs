@@ -478,7 +478,7 @@ public class ComplexTests
 			var r2 = BitConverter.ToDouble(bytes.AsSpan());
 			System.Numerics.Complex nc = new(r, r2);
 			Complex c = new(r, r2);
-			if (c == 0)
+			if (c.IsZero())
 				Assert.IsTrue(c.Reciproc() == Complex.PositiveInfinity);
 			else
 				Assert.IsLessThanOrEqualTo(Math.Shift(System.Numerics.Complex.Abs(System.Numerics.Complex.Reciprocal(nc)), -52),

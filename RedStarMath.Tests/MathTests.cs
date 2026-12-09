@@ -166,8 +166,8 @@ public class MathTests
 	{
 		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.Zero.Log());
 		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Log());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Log()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Log()));
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Log().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Log().IsNaN());
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.One.Log());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
@@ -197,8 +197,8 @@ public class MathTests
 	{
 		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.Zero.Log());
 		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Log());
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NegativeInfinity.Log()));
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN.Log()));
+		Assert.IsTrue(LongDecimal.NegativeInfinity.Log().IsNaN());
+		Assert.IsTrue(LongDecimal.NaN.Log().IsNaN());
 		Assert.AreEqual(LongDecimal.Zero, LongDecimal.One.Log());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
