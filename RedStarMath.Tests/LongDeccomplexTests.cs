@@ -4,7 +4,6 @@
 public class LongDeccomplexTests
 {
 	private static readonly int MantissaLength = 300;
-	private static readonly int MantissaByteLength = (int)Ceiling((MantissaLength + Log10(36)) * Log(10, 256));
 
 	[TestMethod]
 	public void ComplexTest()
@@ -289,188 +288,127 @@ public class LongDeccomplexTests
 	}
 
 	[TestMethod]
-	public void TestAtan2()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 50000; i++)
-		{
-			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
-			if (random.Next(2) == 0)
-				bytes.Resize(8);
-			else
-				bytes.ResizeLeft(8);
-			var r = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lr = new(r, MantissaLength);
-			if (random.Next(1000) != 0)
-			{
-				bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
-				if (random.Next(2) == 0)
-					bytes.Resize(8);
-				else
-					bytes.ResizeLeft(8);
-			}
-			var r2 = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lr2 = new(r2, MantissaLength);
-			if (lr.IsNaN() || lr2.IsNaN() || lr.IsZero() && lr2.IsZero())
-				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.Atan2(lr, lr2)));
-			else
-				Assert.IsLessThanOrEqualTo(Math.Shift(1d, -52), Abs(Atan2(r, r2) - (double)LongDecimal.Atan2(lr, lr2)));
-		}
-	}
-
-	[TestMethod]
 	public void TestEquals()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
 		for (var i = 0; i < 5000; i++)
 		{
-			bytes.FillInPlace(random.Next(1, 501), _ => (byte)random.Next(256));
-			var order = RandomOrder();
-			bytes[order < 0 ? ^1 : 0] = 0;
-			LongDecimal lm = new(bytes.AsSpan(), order, MantissaLength);
-			if (bytes.Length - MantissaByteLength is 3 or 4 or 5)
-				continue;
-			ProcessA(lm);
-		}
-		void ProcessA(LongDecimal lm)
-		{
-			dynamic num = lm;
-			ProcessB(lm, num);
-			num = lm + 1;
-			ProcessB(lm, num);
-			num = lm - 1;
-			ProcessB(lm, num);
-			num = lm * 2;
-			ProcessB(lm, num);
-			num = lm / 2;
-			ProcessB(lm, num);
-			num = lm * 3;
-			ProcessB(lm, num);
-			num = lm / 3;
-			ProcessB(lm, num);
-			num = (byte)0;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = (short)0;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = (ushort)0;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = 0;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = 0u;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = 0L;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = 0uL;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = MpuT.Zero;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), num.Equals(lm));
-			num = MpzT.Zero;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), num.Equals(lm));
-			num = 0f;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = 0d;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			num = LongDecimal.Zero;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals(num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), lm.Equals((object)num));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num), num.Equals(lm));
-		}
-		void ProcessB(LongDecimal lm, dynamic num)
-		{
-			dynamic num2 = (byte)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (short)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (ushort)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (int)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (uint)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (long)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (ulong)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (MpuT)(num < 0 ? -num : num);
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), num2.Equals(lm));
-			num2 = (MpzT)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), num2.Equals(lm));
-			num2 = (float)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (double)num;
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals(num2));
-			Assert.AreEqual(lm.Equals((MpzT)lm) && ((MpzT)lm).Equals(num2), lm.Equals((object)num2));
-			num2 = (LongDecimal)num;
-			Assert.AreEqual(E.SequenceEqual(lm.ToByteArray(-1), num2.ToByteArray(-1)), lm.Equals(num2));
-			Assert.AreEqual(E.SequenceEqual(lm.ToByteArray(-1), num2.ToByteArray(-1)), lm.Equals((object)num2));
-			Assert.AreEqual(E.SequenceEqual(lm.ToByteArray(-1), num2.ToByteArray(-1)), num2.Equals(lm));
-		}
-		int RandomOrder() => random.Next(2) * 2 - 1;
-	}
-
-	[TestMethod]
-	public void TestGeometricMean()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 100000; i++)
-		{
 			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
 			if (random.Next(2) == 0)
 				bytes.Resize(8);
 			else
 				bytes.ResizeLeft(8);
 			var r = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lm = new(r, MantissaLength);
-			if (random.Next(1000) != 0)
-			{
-				bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
-				if (random.Next(2) == 0)
-					bytes.Resize(8);
-				else
-					bytes.ResizeLeft(8);
-			}
-			var r2 = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lm2 = new(r2, MantissaLength);
-			if (lm.IsNaN() || lm2.IsNaN())
-				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.GeometricMean(lm, lm2)));
-			else if (lm.IsZero() || lm2.IsZero())
-				Assert.IsTrue(LongDecimal.IsZero(LongDecimal.GeometricMean(lm, lm2)));
-			else if (lm < 0 ^ lm2 < 0)
-				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.GeometricMean(lm, lm2)));
-			else if (lm < 0)
-				Assert.IsLessThanOrEqualTo(Max(Sqrt(-r) * Sqrt(-r2) / (1L << 51), double.Epsilon),
-					Abs(Sqrt(-r) * Sqrt(-r2) + (double)LongDecimal.GeometricMean(lm, lm2)));
+			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
+			if (random.Next(2) == 0)
+				bytes.Resize(8);
 			else
-				Assert.IsLessThanOrEqualTo(Max(Sqrt(r) * Sqrt(r2) / (1L << 51), double.Epsilon),
-					Abs(Sqrt(r) * Sqrt(r2) - (double)LongDecimal.GeometricMean(lm, lm2)));
+				bytes.ResizeLeft(8);
+			var r2 = BitConverter.ToDouble(bytes.AsSpan());
+			Complex c = new(r, r2);
+			LongDeccomplex lmc = new(r, r2);
+			ProcessA(lmc, c);
+		}
+		void ProcessA(LongDeccomplex lmc, Complex c)
+		{
+			dynamic num = lmc;
+			ProcessB(lmc, c, num);
+			num = lmc + 1;
+			ProcessB(lmc, c, num);
+			num = lmc - 1;
+			ProcessB(lmc, c, num);
+			num = lmc * 2;
+			ProcessB(lmc, c, num);
+			num = lmc / 2;
+			ProcessB(lmc, c, num);
+			num = lmc * 3;
+			ProcessB(lmc, c, num);
+			num = lmc / 3;
+			ProcessB(lmc, c, num);
+			num = (byte)0;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = (short)0;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = (ushort)0;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = 0;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = 0u;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = 0L;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = 0uL;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = MpuT.Zero;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), num.Equals(lmc));
+			num = MpzT.Zero;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), num.Equals(lmc));
+			num = 0f;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = 0d;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num), lmc.Equals((object)num));
+			num = LongComplex.Zero;
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), num.Equals(lmc));
+			num = LongDeccomplex.Zero;
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(c) && num.Equals(c), num.Equals(lmc));
+		}
+		void ProcessB(LongDeccomplex lmc, Complex c, dynamic num)
+		{
+			dynamic num2 = (byte)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (short)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (ushort)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (int)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (uint)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (long)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (ulong)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (MpzT)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), num2.Equals(lmc));
+			num2 = (float)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (double)num.Real;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (Complex)num;
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && c.Equals(num2), lmc.Equals((object)num2));
+			num2 = (LongDeccomplex)num;
+			Assert.AreEqual(lmc.Equals(c) && num2.Equals(c), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(c) && num2.Equals(c), lmc.Equals((object)num2));
 		}
 	}
 
@@ -478,40 +416,45 @@ public class LongDeccomplexTests
 	public void TestInverseTrigonometry()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		List<byte> bytes = new(1024);
 		for (var i = 0; i < 5000; i++)
 		{
-			var r = random.NextDouble() * (random.Next(2) == 0 ? -1 : 1);
-			var lm = new LongDecimal(r, MantissaLength);
-			var lm2 = lm.Asin().Sin();
-			var lm3 = lm.Acos().Cos();
-			var lm4 = lm.Atan().Tan();
-			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength, (lm - lm2).Abs());
-			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength, (lm - lm3).Abs());
-			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength - 16, (lm - lm4).Abs());
+			var lc = ConstructLongComplex(bytes, random).Log();
+			LongDeccomplex lmc = new(lc, MantissaLength);
+			var lmc2 = lmc.Asin().Sin();
+			var lmc3 = lmc.Acos().Cos();
+			var lmc4 = lmc.Atan().Tan();
+			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength * 7 / 8, (lmc - lmc2).Abs());
+			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength * 7 / 8, (lmc - lmc3).Abs());
+			Assert.IsLessThanOrEqualTo(LongDecimal.One >> MantissaLength * 7 / 8, (lmc - lmc4).Abs());
 		}
 	}
 
 	[TestMethod]
 	public void TestLog()
 	{
-		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.Zero.Log());
-		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Log());
-		Assert.IsTrue(LongDecimal.NegativeInfinity.Log().IsNaN());
-		Assert.IsTrue(LongDecimal.NaN.Log().IsNaN());
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.One.Log());
+		Assert.AreEqual(LongDeccomplex.NegativeInfinity, LongDeccomplex.Zero.Log());
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, LongDeccomplex.PositiveInfinity.Log());
+		Assert.AreEqual(new(LongDecimal.PositiveInfinity, LongDecimal.Pi), LongDeccomplex.NegativeInfinity.Log());
+		Assert.IsTrue(LongDeccomplex.IsNaN(LongDeccomplex.NaN.Log()));
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.One.Log());
+		Assert.AreEqual(new(0, LongDecimal.Pi), LongDeccomplex.NegativeOne.Log());
+		Assert.IsLessThanOrEqualTo(LongDecimal.One.Shift(3 - MantissaLength),
+			(new LongDeccomplex(0, new LongDecimal(LongDecimal.Pi, MantissaLength) / 2)
+			- new LongDeccomplex(0, new LongDecimal(1m, MantissaLength)).Log()).Abs());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
 		for (var i = 0; i < 10000; i++)
 		{
-			var m = ConstructLongComplex(bytes, random);
-			LongDeccomplex lm = new(m, MantissaLength);
-			if (lm.IsNaN())
+			var lc = ConstructLongComplex(bytes, random);
+			LongDeccomplex lmc = new(lc, MantissaLength);
+			if (lmc.IsNaN())
 			{
-				Assert.IsTrue(lm.Log().IsNaN());
+				Assert.IsTrue(lmc.Log().IsNaN());
 				continue;
 			}
-			var log = lm.Log();
-			var lcLog = m.Log();
+			var log = lmc.Log();
+			var lcLog = lc.Log();
 			if (log.IsNaN())
 				Assert.IsTrue(lcLog.IsNaN());
 			else if (log.IsNegativeInfinity())
@@ -519,7 +462,8 @@ public class LongDeccomplexTests
 			else if (log.IsPositiveInfinity())
 				Assert.IsTrue(lcLog.IsPositiveInfinity());
 			else
-				Assert.IsLessThanOrEqualTo(LongReal.Max(lcLog.Abs(), 1).Shift(-51), (lcLog - (LongComplex)log).Abs());
+				Assert.IsLessThanOrEqualTo(LongReal.Max(lcLog.Abs(), 1).Shift(-MantissaLength * 5 / 8),
+					(lcLog - (LongComplex)log).Abs());
 		}
 		for (var i = 0; i < 5000; i++)
 		{
@@ -527,12 +471,24 @@ public class LongDeccomplexTests
 			var baseA = new MpuT(bytes.AsSpan(), RandomOrder());
 			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
 			var shiftA = new MpzT(bytes.AsSpan(), RandomOrder());
-			var a = new LongDecimal(baseA, MantissaLength).Shift(shiftA);
+			var are = new LongDecimal(baseA, MantissaLength).Shift(shiftA);
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			baseA = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
+			shiftA = new MpzT(bytes.AsSpan(), RandomOrder());
+			var aim = new LongDecimal(baseA, MantissaLength).Shift(shiftA);
+			LongDeccomplex a = new(are, aim);
 			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
 			var baseB = new MpuT(bytes.AsSpan(), RandomOrder());
 			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
 			var shiftB = new MpzT(bytes.AsSpan(), RandomOrder());
-			var b = new LongDecimal(baseB, MantissaLength).Shift(shiftB);
+			var bre = new LongDecimal(baseB, MantissaLength).Shift(shiftB);
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			baseB = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
+			shiftB = new MpzT(bytes.AsSpan(), RandomOrder());
+			var bim = new LongDecimal(baseB, MantissaLength).Shift(shiftB);
+			LongDeccomplex b = new(bre, bim);
 			var logA = a.Log();
 			var logB = b.Log();
 			var logProd = (a * b).Log();
@@ -549,8 +505,75 @@ public class LongDeccomplexTests
 			var log10BAbs = log10B.Abs();
 			Assert.IsLessThanOrEqualTo(log10AAbs + log10BAbs >> MantissaLength - 3, (log10A + log10B - log10Prod).Abs());
 			Assert.IsLessThanOrEqualTo(log10AAbs + log10BAbs >> MantissaLength - 3, (log10A - log10B - log10Quot).Abs());
-			Assert.AreEqual(a.CompareTo(b), a.Log().CompareTo(b.Log()));
-			Assert.AreEqual(a.CompareTo(b), logA.CompareTo(logB));
+		}
+		int RandomOrder() => random.Next(2) * 2 - 1;
+	}
+
+	[TestMethod]
+	public void TestParse()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("(1, 2)"));
+		Assert.AreEqual(new(1.5m, 2m), LongDeccomplex.Parse("(1.5, 2)"));
+		Assert.AreEqual(new(-1m, -2m), LongDeccomplex.Parse("(-1, -2)"));
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("(1e0, 2E0)"));
+		Assert.AreEqual(new(1.5m, 2m), LongDeccomplex.Parse("(1.5E0, 2)", NumberStyles.Float, null));
+		// грани минимальной длины — ровно 6 символов:
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("(1, 2)"));
+		Assert.AreEqual(new(1.5m, 2m), LongDeccomplex.Parse("(1,5, 2)"));
+		Assert.AreEqual(new(1m, 2.5m), LongDeccomplex.Parse("(1, 2,5)"));
+		Assert.AreEqual(new(1.5m, 2.5m), LongDeccomplex.Parse("(1,5, 2,5)"));
+		Assert.AreEqual(new(1m, 2.3m), LongDeccomplex.Parse("(1, 2,3)"));
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("( 1, 2)", NumberStyles.Float, null));
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("(1, 2 )", NumberStyles.Float, null));
+		Assert.AreEqual(new(1m, 2m), LongDeccomplex.Parse("(1 , 2)", NumberStyles.Float, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("( 1, 2)", NumberStyles.None, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1,  2)", NumberStyles.None, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, 2) ", NumberStyles.None, null));
+		Assert.IsTrue(LongDeccomplex.Parse(LongDeccomplex.NaN.ToString()).IsNaN());
+		Assert.IsTrue(LongDeccomplex.Parse(LongDeccomplex.PositiveInfinity.ToString()).IsPositiveInfinity());
+		Assert.IsTrue(LongDeccomplex.Parse(LongDeccomplex.NegativeInfinity.ToString()).IsNegativeInfinity());
+		LongDeccomplex[] edgeCases = [LongDeccomplex.PositiveInfinity, LongDeccomplex.NegativeInfinity,
+			new(0m, 0m), new(1m, 0m), new(0m, 1m)];
+		foreach (var z in edgeCases)
+			Assert.AreEqual(z, LongDeccomplex.Parse(z.ToString()));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse(""));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse(" "));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("("));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("()"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1,)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(,2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, )"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, 2"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("1, 2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1,2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, 2, 3)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, 2, 3, 4)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1.5.2, 2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1E, 2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, E2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1, 2)x"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("x(1, 2)"));
+		Assert.ThrowsExactly<FormatException>(() => LongDeccomplex.Parse("(1E, 2)"));
+		var huge = $"(1E{new string('9', 30)}, 2)";
+		Assert.AreEqual(new(new LongDecimal(1) << MpuT.Parse(new string('9', 30)), 2m), LongDeccomplex.Parse(huge));
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 10000; i++)
+		{
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(MantissaLength / 8 + 1), _ => (byte)random.Next(256));
+			var shift = new MpuT(bytes.AsSpan(), RandomOrder());
+			var lr = new LongReal(@base, MantissaLength).Shift(shift);
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			@base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(MantissaLength / 8 + 1), _ => (byte)random.Next(256));
+			shift = new MpuT(bytes.AsSpan(), RandomOrder());
+			var lr2 = new LongReal(@base, MantissaLength).Shift(shift);
+			LongDeccomplex lmc = new(lr, lr2);
+			var lmc2 = LongDeccomplex.Parse(lmc.ToString("G" + MantissaLength));
+			Assert.IsTrue(lmc.IsNaN() && lmc2.IsNaN() || lmc.Equals(lmc2));
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
@@ -559,72 +582,47 @@ public class LongDeccomplexTests
 	public void TestPower()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		var longDecimalThree = new LongDecimal(3);
-		Assert.AreEqual(LongDecimal.One, longDecimalThree.Power(LongDecimal.Zero));
-		Assert.AreEqual(LongDecimal.PositiveInfinity, longDecimalThree.Power(LongDecimal.PositiveInfinity));
-		Assert.AreEqual(LongDecimal.Zero, longDecimalThree.Power(LongDecimal.NegativeInfinity));
-		Assert.IsTrue(LongDecimal.IsNaN(longDecimalThree.Power(LongDecimal.NaN)));
-		Assert.AreEqual(longDecimalThree, longDecimalThree.Power(LongDecimal.One));
+		var complexThree = new LongDeccomplex(3d, 0);
+		Assert.AreEqual(LongDeccomplex.One, complexThree.Power(LongDeccomplex.Zero));
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, complexThree.Power(LongDeccomplex.PositiveInfinity));
+		Assert.AreEqual(LongDeccomplex.Zero, complexThree.Power(LongDeccomplex.NegativeInfinity));
+		Assert.IsTrue(LongDeccomplex.IsNaN(complexThree.Power(LongDeccomplex.NaN)));
+		Assert.AreEqual(complexThree, complexThree.Power(LongDeccomplex.One));
 		List<byte> bytes = new(1024);
-		for (var i = 0; i < 5000; i++)
+		for (var i = 0; i < 3000; i++)
 		{
-			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
-			var uz = new MpuT(bytes.AsSpan(), RandomOrder());
-			var lm = new LongDecimal(uz, MantissaLength);
-			var lm2 = longDecimalThree.Power(lm).Log(longDecimalThree);
-			Assert.IsLessThanOrEqualTo(lm >> MantissaLength - 2, (lm - lm2).Abs());
+			var lc = ConstructLongComplex(bytes, random).Log();
+			LongDeccomplex lmc = new(lc, MantissaLength);
+			if (LongDeccomplex.IsNaN(lmc))
+				Assert.IsTrue(LongDeccomplex.IsNaN(complexThree.Power(lmc)));
+			else
+			{
+				var pow = lmc.Power(37);
+				var ln = lmc.Log();
+				var pow2 = (ln * 37).Exp();
+				var powLn = pow.Abs().Log();
+				Assert.IsLessThanOrEqualTo(LongDecimal.Max(powLn, 1d).Shift(-MantissaLength * 3 / 4),
+					(powLn - pow2.Abs().Log()).Abs());
+				pow = complexThree.Power(ln) * complexThree.Power(-ln);
+				powLn = pow.Abs().Log();
+				Assert.IsLessThanOrEqualTo(LongDecimal.Max(powLn, 1d).Shift(-MantissaLength * 3 / 4), powLn.Abs());
+				pow = lmc.Power(LongDeccomplex.E).Conjugate();
+				pow2 = lmc.Conjugate().Power(LongDeccomplex.E);
+				powLn = pow.Abs().Log();
+				Assert.IsLessThanOrEqualTo(LongDecimal.Max(powLn, 1d).Shift(-MantissaLength * 3 / 4),
+					(powLn - pow2.Abs().Log()).Abs());
+			}
 		}
-		for (var i = 0; i < 5000; i++)
-		{
-			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
-			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
-			var shift = random.Next();
-			var lm = new LongDecimal(@base, MantissaLength).Shift(shift);
-			var lm2 = longDecimalThree.Power(lm.Log(longDecimalThree));
-			Assert.IsLessThanOrEqualTo(lm >> MantissaLength - 10, (lm - lm2).Abs());
-		}
-		int RandomOrder() => random.Next(2) * 2 - 1;
-	}
-
-	[TestMethod]
-	public void TestPowerNewton()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		var longDecimalThree = new LongDecimal(3);
-		Assert.AreEqual(LongDecimal.One, longDecimalThree.Power(LongDecimal.Zero));
-		Assert.AreEqual(LongDecimal.PositiveInfinity, longDecimalThree.Power(LongDecimal.PositiveInfinity));
-		Assert.AreEqual(LongDecimal.Zero, longDecimalThree.Power(LongDecimal.NegativeInfinity));
-		Assert.IsTrue(LongDecimal.IsNaN(longDecimalThree.Power(LongDecimal.NaN)));
-		Assert.AreEqual(longDecimalThree, longDecimalThree.Power(LongDecimal.One));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000; i++)
-		{
-			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
-			var uz = new MpuT(bytes.AsSpan(), RandomOrder());
-			var lm = new LongDecimal(uz, LongDecimal.DefaultMantissaLength);
-			var lm2 = longDecimalThree.Power(lm).Log(longDecimalThree);
-			Assert.IsLessThanOrEqualTo(lm >> LongDecimal.DefaultMantissaLength - 4, (lm - lm2).Abs());
-		}
-		for (var i = 0; i < 1000; i++)
-		{
-			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
-			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
-			var shift = random.Next();
-			var lm = new LongDecimal(@base, LongDecimal.DefaultMantissaLength).Shift(shift);
-			var lm2 = longDecimalThree.Power(lm.Log(longDecimalThree));
-			Assert.IsLessThanOrEqualTo(lm >> LongDecimal.DefaultMantissaLength - 10, (lm - lm2).Abs());
-		}
-		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 
 	[TestMethod]
 	public void TestReciproc()
 	{
-		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.Zero.Reciproc());
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.PositiveInfinity.Reciproc());
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.NegativeInfinity.Reciproc());
-		Assert.IsTrue(LongDecimal.NaN.Reciproc().IsNaN());
-		Assert.AreEqual(LongDecimal.One, LongDecimal.One.Reciproc());
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, LongDeccomplex.Zero.Reciproc());
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.PositiveInfinity.Reciproc());
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.NegativeInfinity.Reciproc());
+		Assert.IsTrue(LongDeccomplex.NaN.Reciproc().IsNaN());
+		Assert.AreEqual(LongDeccomplex.One, LongDeccomplex.One.Reciproc());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
 		for (var i = 0; i < 1000000; i++)
@@ -634,8 +632,14 @@ public class LongDeccomplexTests
 			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
 			var shift = new MpzT(bytes.AsSpan(), RandomOrder());
 			var lm = new LongDecimal(@base, MantissaLength).Shift(shift);
-			var lm2 = 1 / lm.Reciproc();
-			Assert.IsLessThanOrEqualTo(lm.Abs() >> MantissaLength - 1, (lm - lm2).Abs());
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			@base = new MpzT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
+			shift = new MpzT(bytes.AsSpan(), RandomOrder());
+			var lm2 = new LongDecimal(@base, MantissaLength).Shift(shift);
+			LongDeccomplex lmc = new(lm, lm2);
+			var lmc2 = 1 / lmc.Reciproc();
+			Assert.IsLessThanOrEqualTo(lmc.Abs() >> MantissaLength - 1, (lmc - lmc2).Abs());
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
@@ -643,63 +647,52 @@ public class LongDeccomplexTests
 	[TestMethod]
 	public void TestShifts()
 	{
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.Zero << 3);
-		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity << 3);
-		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.NegativeInfinity << 3);
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN << 3));
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.Zero >> 3);
-		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity >> 3);
-		Assert.AreEqual(LongDecimal.NegativeInfinity, LongDecimal.NegativeInfinity >> 3);
-		Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.NaN >> 3));
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.Zero << 3);
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, LongDeccomplex.PositiveInfinity << 3);
+		Assert.AreEqual(LongDeccomplex.NegativeInfinity, LongDeccomplex.NegativeInfinity << 3);
+		Assert.IsTrue(LongDeccomplex.IsNaN(LongDeccomplex.NaN << 3));
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.Zero >> 3);
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, LongDeccomplex.PositiveInfinity >> 3);
+		Assert.AreEqual(LongDeccomplex.NegativeInfinity, LongDeccomplex.NegativeInfinity >> 3);
+		Assert.IsTrue(LongDeccomplex.IsNaN(LongDeccomplex.NaN >> 3));
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
-		for (var i = 0; i < 500000; i++)
+		for (var i = 0; i < 100000; i++)
 		{
-			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(5), _ => (byte)random.Next(256));
 			if (random.Next(2) == 0)
-				bytes.Resize(8);
+				bytes.Resize(4);
 			else
-				bytes.ResizeLeft(8);
-			var r = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lm = new(r, MantissaLength);
+				bytes.ResizeLeft(4);
+			var shift = BitConverter.ToInt32(bytes.AsSpan());
+			var lr = new LongReal(@base, MantissaLength).Shift(shift);
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			@base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(5), _ => (byte)random.Next(256));
+			if (random.Next(2) == 0)
+				bytes.Resize(4);
+			else
+				bytes.ResizeLeft(4);
+			shift = BitConverter.ToInt32(bytes.AsSpan());
+			var lr2 = new LongReal(@base, MantissaLength).Shift(shift);
+			LongDeccomplex lmc = new(lr, lr2);
 			var shiftAmount = random.Next(257);
-			if (double.IsNaN(r))
+			if (lmc.IsNaN())
 			{
-				Assert.IsTrue(double.IsNaN((double)(lm << shiftAmount)));
-				Assert.IsTrue(double.IsNaN((double)(lm << (UnsignedLongDecimal)shiftAmount)));
-				Assert.IsTrue(double.IsNaN((double)(lm >> shiftAmount)));
-				Assert.IsTrue(double.IsNaN((double)(lm >> (UnsignedLongDecimal)shiftAmount)));
+				Assert.IsTrue((lmc << shiftAmount).IsNaN());
+				Assert.IsTrue((lmc << (UnsignedLongDecimal)shiftAmount).IsNaN());
+				Assert.IsTrue((lmc >> shiftAmount).IsNaN());
+				Assert.IsTrue((lmc >> (UnsignedLongDecimal)shiftAmount).IsNaN());
 			}
 			else
 			{
-				Assert.AreEqual(r * Pow(10, shiftAmount), (double)(lm << shiftAmount),
-					Max(Abs(r) * Pow(10, shiftAmount).Shift(-52), double.Epsilon));
-				Assert.AreEqual(r * Pow(10, shiftAmount), (double)(lm << (UnsignedLongDecimal)shiftAmount),
-					Max(Abs(r) * Pow(10, shiftAmount).Shift(-52), double.Epsilon));
-				Assert.AreEqual(r / Pow(10, shiftAmount), (double)(lm >> shiftAmount),
-					Max(Abs(r) * Pow(10, shiftAmount).Shift(-52), double.Epsilon));
-				Assert.AreEqual(r / Pow(10, shiftAmount), (double)(lm >> (UnsignedLongDecimal)shiftAmount),
-					Max(Abs(r) * Pow(10, shiftAmount).Shift(-52), double.Epsilon));
+				Assert.AreEqual(lmc * LongDecimal.Power(10, shiftAmount), lmc << shiftAmount);
+				Assert.AreEqual(lmc * LongDecimal.Power(10, shiftAmount), lmc << (UnsignedLongDecimal)shiftAmount);
+				Assert.AreEqual(lmc / LongDecimal.Power(10, shiftAmount), lmc >> shiftAmount);
+				Assert.AreEqual(lmc / LongDecimal.Power(10, shiftAmount), lmc >> (UnsignedLongDecimal)shiftAmount);
 			}
-		}
-		for (var i = 0; i < 500000; i++)
-		{
-			bytes.FillInPlace(random.Next(259), _ => (byte)random.Next(256));
-			MpuT uz = new(bytes.AsSpan(), RandomOrder());
-			LongDecimal lm = new(uz, MantissaLength);
-			var shiftAmount = Max(uz.DecLength - MantissaLength - 1, 0);
-			uz = uz.ShiftRightRoundDec(shiftAmount).ShiftLeftDec(shiftAmount);
-			bytes.FillInPlace(random.Next(3), _ => (byte)random.Next(256));
-			bytes.PadRightInPlace(4);
-			shiftAmount = BitConverter.ToInt32(bytes.AsSpan());
-			Assert.IsLessThanOrEqualTo(uz.ShiftLeftDec(shiftAmount).ShiftRightRoundDec(MantissaLength),
-				new LongDecimal(uz.ShiftLeftDec(shiftAmount), MantissaLength) - (lm << shiftAmount));
-			Assert.IsLessThanOrEqualTo(MpuT.Max(uz >> MantissaLength, MpuT.One),
-				new LongDecimal(uz.ShiftRightRoundDec(shiftAmount), MantissaLength) - (lm >> shiftAmount));
-			Assert.IsLessThanOrEqualTo(uz.ShiftLeftDec(shiftAmount).ShiftRightRoundDec(MantissaLength),
-				new LongDecimal(uz.ShiftLeftDec(shiftAmount), MantissaLength) - (lm << (UnsignedLongDecimal)shiftAmount));
-			Assert.IsLessThanOrEqualTo(MpuT.Max(uz >> MantissaLength, MpuT.One),
-				new LongDecimal(uz.ShiftRightRoundDec(shiftAmount), MantissaLength) - (lm >> (UnsignedLongDecimal)shiftAmount));
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
@@ -707,37 +700,37 @@ public class LongDeccomplexTests
 	[TestMethod]
 	public void TestSqrt()
 	{
-		Assert.AreEqual(LongDecimal.Zero, LongDecimal.Zero.Sqrt());
-		Assert.AreEqual(LongDecimal.PositiveInfinity, LongDecimal.PositiveInfinity.Sqrt());
-		Assert.IsTrue(LongDecimal.NegativeInfinity.Sqrt().IsNaN());
-		Assert.IsTrue(LongDecimal.NaN.Sqrt().IsNaN());
-		Assert.AreEqual(LongDecimal.One, LongDecimal.One.Sqrt());
+		Assert.AreEqual(LongDeccomplex.Zero, LongDeccomplex.Zero.Sqrt());
+		Assert.AreEqual(LongDeccomplex.PositiveInfinity, LongDeccomplex.PositiveInfinity.Sqrt());
+		Assert.IsTrue(LongDeccomplex.NegativeInfinity.Sqrt().IsNaN());
+		Assert.IsTrue(LongDeccomplex.NaN.Sqrt().IsNaN());
+		Assert.AreEqual(LongDeccomplex.One, LongDeccomplex.One.Sqrt());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
 		for (var i = 0; i < 100000; i++)
 		{
-			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
-			if (random.Next(2) == 0)
-				bytes.Resize(8);
-			else
-				bytes.ResizeLeft(8);
-			var r = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lm = new(r, MantissaLength);
-			if (lm.IsNaN())
-				Assert.IsTrue(LongDecimal.IsNaN(LongDecimal.Sqrt(lm)));
-			else
-				Assert.AreEqual(Sqrt(r), (double)LongDecimal.Sqrt(lm));
-		}
-		for (var i = 0; i < 100000; i++)
-		{
 			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
 			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
-			bytes.FillInPlace(random.Next(65), _ => (byte)random.Next(256));
-			var shift = new MpzT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(5), _ => (byte)random.Next(256));
+			if (random.Next(2) == 0)
+				bytes.Resize(4);
+			else
+				bytes.ResizeLeft(4);
+			var shift = BitConverter.ToInt32(bytes.AsSpan());
 			var lm = new LongDecimal(@base, MantissaLength).Shift(shift);
-			var sqrt = LongDecimal.Sqrt(lm);
-			Assert.IsLessThanOrEqualTo(sqrt * sqrt >> MantissaLength - 2, (sqrt * sqrt - lm).Abs());
-			Assert.IsLessThanOrEqualTo(lm >> MantissaLength - 2, (sqrt * sqrt - lm).Abs());
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			@base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(5), _ => (byte)random.Next(256));
+			if (random.Next(2) == 0)
+				bytes.Resize(4);
+			else
+				bytes.ResizeLeft(4);
+			shift = BitConverter.ToInt32(bytes.AsSpan());
+			var lm2 = new LongDecimal(@base, MantissaLength).Shift(shift);
+			LongDeccomplex lmc = new(lm, lm2);
+			var sqrt = lmc.Sqrt();
+			Assert.IsLessThanOrEqualTo((sqrt * sqrt >> MantissaLength / 2).Abs(), (sqrt * sqrt - lmc).Abs());
+			Assert.IsLessThanOrEqualTo((lmc >> MantissaLength / 2).Abs(), (sqrt * sqrt - lmc).Abs());
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
@@ -766,196 +759,129 @@ public class LongDeccomplexTests
 				4 => new(double.NegativeZero, mantissaLength),
 				_ => new(bytes.AsSpan(), order, mantissaLength),
 			};
-			LongDecimal lm2 = new(lm.ToByteArray(order, false), order, mantissaLength);
-			Assert.IsTrue(lm.IsNaN() && lm2.IsNaN() || lm.Equals(lm2));
+			bytes.FillInPlace(random.Next(1000), _ => (byte)random.Next(256));
+			if (order < 0)
+				bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+			else
+				bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+			switcher = random.Next(1000);
+			LongDecimal lm2 = switcher switch
+			{
+				0 => new(0d, mantissaLength),
+				1 => new(double.PositiveInfinity, mantissaLength),
+				2 => new(double.NegativeInfinity, mantissaLength),
+				3 => new(double.NaN, mantissaLength),
+				4 => new(double.NegativeZero, mantissaLength),
+				_ => new(bytes.AsSpan(), order, mantissaLength),
+			};
+			LongDeccomplex lmc = new(lm, lm2);
+			LongDeccomplex lmc2 = new(lmc.ToByteArray(order), order);
+			Assert.IsTrue(lmc.IsNaN() && lmc2.IsNaN() || lmc.Equals(lmc2));
 		}
 		int RandomOrder() => random.Next(2) * 2 - 1;
-	}
-
-	[TestMethod]
-	public void TestToDecimal()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 5000000; i++)
-		{
-			bytes.FillInPlace(random.Next(17), _ => (byte)random.Next(256));
-			if (random.Next(2) == 0)
-				bytes.Resize(16);
-			else
-				bytes.ResizeLeft(16);
-			var i1 = BitConverter.ToInt32(bytes.AsSpan());
-			var i2 = BitConverter.ToInt32(bytes.AsSpan(4));
-			var i3 = BitConverter.ToInt32(bytes.AsSpan(8));
-			var i4 = BitConverter.ToInt32(bytes.AsSpan(12));
-			i4 = (i4 & int.MaxValue) % 29 << 16 | i4 & int.MinValue;
-			decimal m = new([i1, i2, i3, i4]);
-			LongDecimal lm = new(m, MantissaLength);
-			Assert.AreEqual(m, (decimal)lm);
-		}
-		for (var i = 0; i < 100; i++)
-		{
-			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
-			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
-		}
-	}
-
-	[TestMethod]
-	public void TestToDouble()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000000; i++)
-		{
-			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
-			if (random.Next(2) == 0)
-				bytes.Resize(8);
-			else
-				bytes.ResizeLeft(8);
-			var r = BitConverter.ToDouble(bytes.AsSpan());
-			LongDecimal lm = new(r, MantissaLength);
-			Assert.AreEqual(r, (double)lm);
-		}
-		for (var i = 0; i < 100; i++)
-		{
-			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
-			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
-		}
 	}
 
 	[TestMethod]
 	public void TestToString()
 	{
 		CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-		LongDecimal longDecimal = new LongReal(1).Shift(0);
-		var result = longDecimal.ToString("E6");
-		Assert.AreEqual("1E+0", result);
-		longDecimal = new LongReal(1).Shift(1);
-		result = longDecimal.ToString("E6");
-		Assert.AreEqual("2E+0", result);
-		longDecimal = new LongReal(1).Shift(2);
-		result = longDecimal.ToString("E6");
-		Assert.AreEqual("4E+0", result);
-		longDecimal = new LongReal(3).Shift(3);
-		result = longDecimal.ToString("E6");
-		Assert.AreEqual("2.4E+1", result);
-		longDecimal = new LongReal(5).Shift(-2);
-		result = longDecimal.ToString("E6");
-		Assert.AreEqual("1.25E+0", result);
-		longDecimal = new LongReal(123).Shift(50);
-		result = longDecimal.ToString("E4");
-		Assert.AreEqual("1.3849E+17", result);
-		longDecimal = new LongReal(1000).Shift(-10);
-		result = longDecimal.ToString("F6", CultureInfo.GetCultureInfo("en-US"));
-		Assert.AreEqual("0.976563", result);
-		var largeDigits = "123456789";
-		var mpz = MpzT.Parse(largeDigits);
-		longDecimal = new LongReal(mpz).Shift(20);
-		result = longDecimal.ToString("N0", CultureInfo.GetCultureInfo("ru-RU"));
-		Assert.Contains("129 453 825 982 464", result);
-		longDecimal = new LongReal(1).Shift(100);
-		result = longDecimal.ToString("E2");
-		Assert.AreEqual("1.27E+30", result);
+		LongDeccomplex complex = new(new LongReal(1).Shift(0), new LongReal(2).Shift(0));
+		Assert.AreEqual("(1E+0, 2E+0)", complex.ToString("E6"));
+		complex = new(new LongReal(1.5m), new LongReal(-2.5m));
+		Assert.AreEqual("(1.5E+0, -2.5E+0)", complex.ToString("E6"));
+		complex = new(new LongReal(3).Shift(3), new LongReal(5).Shift(-2));
+		Assert.AreEqual("(2.4E+1, 1.25E+0)", complex.ToString("E6"));
+		// нулевые и знаковые края компонентов:
+		complex = new(new LongReal(-3), new LongReal(0));
+		Assert.AreEqual("(-3E+0, 0)", complex.ToString("E6"));
+		complex = new(new LongReal(0), new LongReal(-1));
+		Assert.AreEqual("(0, -1E+0)", complex.ToString("E6"));
+		// округление в обеих частях с разными форматами:
+		// 123·2^50 ≈ 1.38485688E+17, 2^100 ≈ 1.2676506E+30
+		complex = new(new LongReal(123).Shift(50), new LongReal(1).Shift(100));
+		Assert.AreEqual("(1.384857E+17, 1.267651E+30)", complex.ToString("E6"));
+		// канон нуля и спецзначений — здесь фиксируется решение о формате:
+		Assert.AreEqual("(0, 0)", new LongDeccomplex(0m, 0m).ToString());
+		Assert.AreEqual("(NaN, 0)", LongDeccomplex.NaN.ToString());
+		Assert.AreEqual("(0, NaN)", new LongDeccomplex(new LongReal(0), LongDecimal.NaN).ToString());
+		Assert.AreEqual("(Infinity, 0)", LongDeccomplex.PositiveInfinity.ToString());
+		Assert.AreEqual("(Infinity, -Infinity)",
+			new LongDeccomplex(LongDecimal.PositiveInfinity, LongDecimal.NegativeInfinity).ToString());
+		// гигантская экспонента: ожидание собирается из скалярного золотого вывода —
+		// это гарантирует согласованность скалярного и комплексного форматеров
+		var power = new MpzT(77).Power(77);
+		complex = new(new LongReal(1).Shift(power), new LongReal(1).Shift(-power));
+		var expected = "(" + new LongReal(1).Shift(power).ToString("E6") + ", "
+						 + new LongReal(1).Shift(-power).ToString("E6") + ")";
+		Assert.AreEqual(expected, complex.ToString("E6"));
 		foreach (var (number, format, en, ru, de) in CultureTestData())
 		{
-			longDecimal = number;
-			var enResult = longDecimal.ToString(format, CultureInfo.GetCultureInfo("en-US"));
-			Assert.AreEqual(en, enResult);
-			var ruResult = longDecimal.ToString(format, CultureInfo.GetCultureInfo("ru-RU"));
-			Assert.AreEqual(ru, ruResult);
-			var deResult = longDecimal.ToString(format, CultureInfo.GetCultureInfo("de-DE"));
-			Assert.AreEqual(de, deResult);
+			Assert.AreEqual(en, number.ToString(format, CultureInfo.GetCultureInfo("en-US")));
+			Assert.AreEqual(ru, number.ToString(format, CultureInfo.GetCultureInfo("ru-RU")));
+			Assert.AreEqual(de, number.ToString(format, CultureInfo.GetCultureInfo("de-DE")));
 		}
-		mpz = new MpzT(77).Power(77);
-		longDecimal = new LongReal((MpzT)1).Shift(mpz);
-		result = longDecimal.ToString("E6");
-		Assert.AreEqual("1.358443E+5475144815987627762430594775150486533643549212522238631644821558595137232066160304681082998798877694978398467245688991276872900744519537448240061", result);
 	}
 
-	private static G.IEnumerable<(LongDecimal number, string format, string en, string ru, string de)> CultureTestData()
+	private static G.IEnumerable<(LongDeccomplex number, string format, string en, string ru, string de)> CultureTestData()
 	{
-		yield return (new LongReal(15L).Shift(12), "F2", "61,440.00", "61 440,00", "61.440,00");
-		yield return (new LongReal(-987L).Shift(-8), "E3", "-3.855E+0", "-3,855E+0", "-3,855E+0");
-		yield return (new(123456.789), "N5", "123,456.78900", "123 456,78900", "123.456,78900");
+		yield return (new(new LongReal(15L).Shift(12), new LongReal(2)), "F2",
+			"(61440.00, 2.00)", "(61440,00, 2,00)", "(61440,00, 2,00)");
+		yield return (new(new LongReal(-987L).Shift(-8), new LongReal(-1)), "E3",
+			"(-3.855E+0, -1E+0)", "(-3,855E+0, -1E+0)", "(-3,855E+0, -1E+0)");
+		yield return (new(new LongReal(123456.789m), new LongReal(1.5m)), "N5",
+			"(123456.78900, 1.50000)", "(123456,78900, 1,50000)", "(123456,78900, 1,50000)");
+		yield return (new(new LongReal(1.23456789e-4m), new LongReal(2.5e-3m)), "F6",
+			"(0.000123, 0.0025)", "(0,000123, 0,0025)", "(0,000123, 0,0025)");
 	}
 
 	[TestMethod]
 	public void TestTrigonometry()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		Assert.AreEqual(0, LongDecimal.Zero.Sin());
-		Assert.AreEqual(1, (LongDecimal.Pi / 2).Sin());
-		Assert.AreEqual(0, LongDecimal.Pi.Sin());
-		Assert.AreEqual(-1, (3 * LongDecimal.Pi / 2).Sin());
-		Assert.AreEqual(0, (LongDecimal.Pi * 2).Sin());
-		Assert.AreEqual(-1, (-LongDecimal.Pi / 2).Sin());
-		Assert.AreEqual(0, (-LongDecimal.Pi).Sin());
-		Assert.AreEqual(1, (-3 * LongDecimal.Pi / 2).Sin());
-		Assert.AreEqual(0, (-LongDecimal.Pi * 2).Sin());
-		Assert.IsTrue(LongDecimal.PositiveInfinity.Sin().IsNaN());
-		Assert.IsTrue(LongDecimal.NegativeInfinity.Sin().IsNaN());
-		Assert.IsTrue(LongDecimal.NaN.Sin().IsNaN());
-		Assert.AreEqual(1, LongDecimal.Zero.Cos());
-		Assert.AreEqual(0, (LongDecimal.Pi / 2).Cos());
-		Assert.AreEqual(-1, LongDecimal.Pi.Cos());
-		Assert.AreEqual(0, (3 * LongDecimal.Pi / 2).Cos());
-		Assert.AreEqual(1, (LongDecimal.Pi * 2).Cos());
-		Assert.AreEqual(0, (-LongDecimal.Pi / 2).Cos());
-		Assert.AreEqual(-1, (-LongDecimal.Pi).Cos());
-		Assert.AreEqual(0, (-3 * LongDecimal.Pi / 2).Cos());
-		Assert.AreEqual(1, (-LongDecimal.Pi * 2).Cos());
-		Assert.IsTrue(LongDecimal.PositiveInfinity.Cos().IsNaN());
-		Assert.IsTrue(LongDecimal.NegativeInfinity.Cos().IsNaN());
-		Assert.IsTrue(LongDecimal.NaN.Cos().IsNaN());
-		for (var i = 0; i < 10000; i++)
+		Assert.AreEqual(0, LongDeccomplex.Zero.Sin());
+		Assert.AreEqual(1, (LongDeccomplex.Pi / 2).Sin());
+		Assert.AreEqual(0, LongDeccomplex.Pi.Sin());
+		Assert.AreEqual(-1, (3 * LongDeccomplex.Pi / 2).Sin());
+		Assert.AreEqual(0, (LongDeccomplex.Pi * 2).Sin());
+		Assert.AreEqual(-1, (-LongDeccomplex.Pi / 2).Sin());
+		Assert.AreEqual(0, (-LongDeccomplex.Pi).Sin());
+		Assert.AreEqual(1, (-3 * LongDeccomplex.Pi / 2).Sin());
+		Assert.AreEqual(0, (-LongDeccomplex.Pi * 2).Sin());
+		Assert.IsTrue(LongDeccomplex.PositiveInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongDeccomplex.NegativeInfinity.Sin().IsNaN());
+		Assert.IsTrue(LongDeccomplex.NaN.Sin().IsNaN());
+		Assert.AreEqual(1, LongDeccomplex.Zero.Cos());
+		Assert.AreEqual(0, (LongDeccomplex.Pi / 2).Cos());
+		Assert.AreEqual(-1, LongDeccomplex.Pi.Cos());
+		Assert.AreEqual(0, (3 * LongDeccomplex.Pi / 2).Cos());
+		Assert.AreEqual(1, (LongDeccomplex.Pi * 2).Cos());
+		Assert.AreEqual(0, (-LongDeccomplex.Pi / 2).Cos());
+		Assert.AreEqual(-1, (-LongDeccomplex.Pi).Cos());
+		Assert.AreEqual(0, (-3 * LongDeccomplex.Pi / 2).Cos());
+		Assert.AreEqual(1, (-LongDeccomplex.Pi * 2).Cos());
+		Assert.IsTrue(LongDeccomplex.PositiveInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongDeccomplex.NegativeInfinity.Cos().IsNaN());
+		Assert.IsTrue(LongDeccomplex.NaN.Cos().IsNaN());
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 5000; i++)
 		{
-			var r = Pow(2, random.NextDouble() * 128 - 64);
-			LongDecimal lm = new(r, MantissaLength);
-			if (lm.IsNaN())
+			var lc = ConstructLongComplex(bytes, random).Log();
+			LongDeccomplex lmc = new(lc, MantissaLength);
+			if (lmc.IsNaN())
 			{
-				Assert.IsTrue(lm.Sin().IsNaN());
-				Assert.IsTrue(lm.Cos().IsNaN());
-				Assert.IsTrue(lm.Tan().IsNaN());
+				Assert.IsTrue(lmc.Sin().IsNaN());
+				Assert.IsTrue(lmc.Cos().IsNaN());
+				Assert.IsTrue(lmc.Tan().IsNaN());
 			}
 			else
 			{
-				Assert.IsLessThanOrEqualTo(Math.Shift(1d, -52), Abs(Sin(r) - (double)lm.Sin()));
-				Assert.IsLessThanOrEqualTo(Math.Shift(1d, -52), Abs(Cos(r) - (double)lm.Cos()));
-				Assert.IsLessThanOrEqualTo(Max(Abs(Tan(r)), 1).Shift(-52), Abs(Tan(r) - (double)lm.Tan()));
+				Assert.IsLessThanOrEqualTo(LongReal.One.Shift(-MantissaLength * 5 / 8),
+					(lc.Sin() - (LongComplex)lmc.Sin()).Abs());
+				Assert.IsLessThanOrEqualTo(LongReal.One.Shift(-MantissaLength * 5 / 8),
+					(lc.Cos() - (LongComplex)lmc.Cos()).Abs());
+				Assert.IsLessThanOrEqualTo(LongReal.Max(lc.Tan().Abs(), 1).Shift(-MantissaLength * 5 / 8),
+					(lc.Tan() - (LongComplex)lmc.Tan()).Abs());
 			}
 		}
-		for (var i = 0; i < 10000; i++)
-		{
-			var r = (1 - random.NextDouble()) * PI / 2;
-			LongDecimal lm = new(r, MantissaLength);
-			Assert.IsLessThan(lm, lm.Sin());
-			Assert.IsGreaterThan(lm, lm.Tan());
-		}
-	}
-
-	[TestMethod]
-	public void TestToUnsignedLongDecimal()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000000; i++)
-		{
-			bytes.FillInPlace(random.Next(1, 501), _ => (byte)random.Next(256));
-			var order = RandomOrder();
-			UnsignedLongDecimal ulm = new(bytes.AsSpan(), order, MantissaLength);
-			if (bytes.Length - MantissaByteLength == 4)
-				continue;
-			LongDecimal lm = ulm;
-			Assert.AreEqual(ulm, (UnsignedLongDecimal)lm);
-		}
-		for (var i = 0; i < 100; i++)
-		{
-			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
-			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
-		}
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.PositiveInfinity);
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NegativeInfinity);
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NaN);
-		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 }

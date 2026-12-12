@@ -433,7 +433,7 @@ public class LongComplexTests
 	public void TestPower()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		var complexThree = new LongComplex(3, 0);
+		var complexThree = new LongComplex(3, 0d);
 		Assert.AreEqual(LongComplex.One, complexThree.Power(LongComplex.Zero));
 		Assert.AreEqual(LongComplex.PositiveInfinity, complexThree.Power(LongComplex.PositiveInfinity));
 		Assert.AreEqual(LongComplex.Zero, complexThree.Power(LongComplex.NegativeInfinity));
@@ -460,19 +460,19 @@ public class LongComplexTests
 			else
 			{
 				var pow = lc.Power(37);
-				var ln = lc.Ln();
+				var ln = lc.Log();
 				var pow2 = (ln * 37).Exp();
-				var powLn = pow.Abs().Ln();
+				var powLn = pow.Abs().Log();
 				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-48),
-					(powLn - pow2.Abs().Ln()).Abs());
+					(powLn - pow2.Abs().Log()).Abs());
 				pow = complexThree.Power(ln) * complexThree.Power(-ln);
-				powLn = pow.Abs().Ln();
+				powLn = pow.Abs().Log();
 				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-52), powLn.Abs());
 				pow = lc.Power(LongComplex.E).Conjugate();
 				pow2 = lc.Conjugate().Power(LongComplex.E);
-				powLn = pow.Abs().Ln();
+				powLn = pow.Abs().Log();
 				Assert.IsLessThanOrEqualTo(LongReal.Max(powLn, 1d).Shift(-52),
-					(powLn - pow2.Abs().Ln()).Abs());
+					(powLn - pow2.Abs().Log()).Abs());
 			}
 		}
 	}
@@ -592,6 +592,7 @@ public class LongComplexTests
 		{
 			var order = RandomOrder();
 			bytes.FillInPlace(random.Next(500), _ => (byte)random.Next(256));
+			var mantissaLength = random.Next(32, Max(bytes.Length * BitsPerByte, 32));
 			var real = random.Next(1000) switch
 			{
 				0 => LongReal.Zero,
@@ -599,9 +600,10 @@ public class LongComplexTests
 				2 => LongReal.NegativeInfinity,
 				3 => LongReal.NaN,
 				4 => double.NegativeZero,
-				_ => new(bytes.AsSpan(), order, LongReal.DefaultMantissaLength),
+				_ => new(bytes.AsSpan(), order, mantissaLength),
 			};
 			bytes.FillInPlace(random.Next(500), _ => (byte)random.Next(256));
+			mantissaLength = random.Next(32, Max(bytes.Length * BitsPerByte, 32));
 			var imaginary = random.Next(1000) switch
 			{
 				0 => LongReal.Zero,
@@ -609,7 +611,7 @@ public class LongComplexTests
 				2 => LongReal.NegativeInfinity,
 				3 => LongReal.NaN,
 				4 => double.NegativeZero,
-				_ => new(bytes.AsSpan(), order, LongReal.DefaultMantissaLength),
+				_ => new(bytes.AsSpan(), order, mantissaLength),
 			};
 			LongComplex lc = new(real, imaginary);
 			LongComplex lc2 = new(lc.ToByteArray(order), order);
@@ -646,58 +648,55 @@ public class LongComplexTests
 	[TestMethod]
 	public void TestToString()
 	{
-		//CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-		//var longReal = new LongComplex(1).Shift(0);
-		//var result = longReal.ToString("E6");
-		//Assert.AreEqual("1E+0", result);
-		//longReal = new LongComplex(1).Shift(1);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("2E+0", result);
-		//longReal = new LongComplex(1).Shift(2);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("4E+0", result);
-		//longReal = new LongComplex(3).Shift(3);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("2.4E+1", result);
-		//longReal = new LongComplex(5).Shift(-2);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("1.25E+0", result);
-		//longReal = new LongComplex(123).Shift(50);
-		//result = longReal.ToString("E4");
-		//Assert.AreEqual("1.3849E+17", result);
-		//longReal = new LongComplex(1000).Shift(-10);
-		//result = longReal.ToString("F6", CultureInfo.GetCultureInfo("en-US"));
-		//Assert.AreEqual("0.976563", result);
-		//var largeDigits = "123456789";
-		//var mpz = MpzT.Parse(largeDigits);
-		//longReal = new LongComplex(mpz).Shift(20);
-		//result = longReal.ToString("N0", CultureInfo.GetCultureInfo("ru-RU"));
-		//Assert.Contains("129 453 825 982 464", result);
-		//longReal = new LongComplex(1).Shift(100);
-		//result = longReal.ToString("E2");
-		//Assert.AreEqual("1.27E+30", result);
-		//foreach (var (number, format, en, ru, de) in CultureTestData())
-		//{
-		//	longReal = number;
-		//	var enResult = longReal.ToString(format, CultureInfo.GetCultureInfo("en-US"));
-		//	Assert.AreEqual(en, enResult);
-		//	var ruResult = longReal.ToString(format, CultureInfo.GetCultureInfo("ru-RU"));
-		//	Assert.AreEqual(ru, ruResult);
-		//	var deResult = longReal.ToString(format, CultureInfo.GetCultureInfo("de-DE"));
-		//	Assert.AreEqual(de, deResult);
-		//}
-		//mpz = new MpzT(77).Power(77);
-		//longReal = new LongComplex((MpzT)1).Shift(mpz);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("1.358443E+5475144815987627762430594775150486533643549212522238631644821558595137232066160304681082998798877694978398467245688991276872900744519537448240061", result);
+		CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+		LongComplex complex = new(new LongReal(1).Shift(0), new LongReal(2).Shift(0));
+		Assert.AreEqual("(1E+0, 2E+0)", complex.ToString("E6"));
+		complex = new(new LongReal(1.5m), new LongReal(-2.5m));
+		Assert.AreEqual("(1.5E+0, -2.5E+0)", complex.ToString("E6"));
+		complex = new(new LongReal(3).Shift(3), new LongReal(5).Shift(-2));
+		Assert.AreEqual("(2.4E+1, 1.25E+0)", complex.ToString("E6"));
+		// нулевые и знаковые края компонентов:
+		complex = new(new LongReal(-3), new LongReal(0));
+		Assert.AreEqual("(-3E+0, 0)", complex.ToString("E6"));
+		complex = new(new LongReal(0), new LongReal(-1));
+		Assert.AreEqual("(0, -1E+0)", complex.ToString("E6"));
+		// округление в обеих частях с разными форматами:
+		// 123·2^50 ≈ 1.38485688E+17, 2^100 ≈ 1.2676506E+30
+		complex = new(new LongReal(123).Shift(50), new LongReal(1).Shift(100));
+		Assert.AreEqual("(1.384857E+17, 1.267651E+30)", complex.ToString("E6"));
+		// канон нуля и спецзначений — здесь фиксируется решение о формате:
+		Assert.AreEqual("(0, 0)", new LongComplex(0d, 0d).ToString());
+		Assert.AreEqual("(NaN, 0)", LongComplex.NaN.ToString());
+		Assert.AreEqual("(0, NaN)", new LongComplex(new LongReal(0), LongReal.NaN).ToString());
+		Assert.AreEqual("(Infinity, 0)", LongComplex.PositiveInfinity.ToString());
+		Assert.AreEqual("(Infinity, -Infinity)",
+			new LongComplex(LongReal.PositiveInfinity, LongReal.NegativeInfinity).ToString());
+		// гигантская экспонента: ожидание собирается из скалярного золотого вывода —
+		// это гарантирует согласованность скалярного и комплексного форматеров
+		var power = new MpzT(77).Power(77);
+		complex = new(new LongReal(1).Shift(power), new LongReal(1).Shift(-power));
+		var expected = "(" + new LongReal(1).Shift(power).ToString("E6") + ", "
+						 + new LongReal(1).Shift(-power).ToString("E6") + ")";
+		Assert.AreEqual(expected, complex.ToString("E6"));
+		foreach (var (number, format, en, ru, de) in CultureTestData())
+		{
+			Assert.AreEqual(en, number.ToString(format, CultureInfo.GetCultureInfo("en-US")));
+			Assert.AreEqual(ru, number.ToString(format, CultureInfo.GetCultureInfo("ru-RU")));
+			Assert.AreEqual(de, number.ToString(format, CultureInfo.GetCultureInfo("de-DE")));
+		}
 	}
 
-	//private static G.IEnumerable<(LongComplex number, string format, string en, string ru, string de)> CultureTestData()
-	//{
-	//	yield return (new LongComplex(15L).Shift(12), "F2", "61,440.00", "61 440,00", "61.440,00");
-	//	yield return (new LongComplex(-987L).Shift(-8), "E3", "-3.855E+0", "-3,855E+0", "-3,855E+0");
-	//	yield return (new(123456.789), "N5", "123,456.78900", "123 456,78900", "123.456,78900");
-	//}
+	private static G.IEnumerable<(LongComplex number, string format, string en, string ru, string de)> CultureTestData()
+	{
+		yield return (new(new LongReal(15L).Shift(12), new LongReal(2)), "F2",
+			"(61440.00, 2.00)", "(61440,00, 2,00)", "(61440,00, 2,00)");
+		yield return (new(new LongReal(-987L).Shift(-8), new LongReal(-1)), "E3",
+			"(-3.855E+0, -1E+0)", "(-3,855E+0, -1E+0)", "(-3,855E+0, -1E+0)");
+		yield return (new(new LongReal(123456.789m), new LongReal(1.5m)), "N5",
+			"(123456.78900, 1.50000)", "(123456,78900, 1,50000)", "(123456,78900, 1,50000)");
+		yield return (new(new LongReal(1.23456789e-4m), new LongReal(2.5e-3m)), "F6",
+			"(0.000123, 0.0025)", "(0,000123, 0,0025)", "(0,000123, 0,0025)");
+	}
 
 	[TestMethod]
 	public void TestTrigonometry()

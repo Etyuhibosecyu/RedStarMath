@@ -15,7 +15,7 @@ namespace RedStarMath;
 /// <param name="real">Действительная часть комплексного числа.</param>
 /// <param name="imaginary">Мнимая часть комплексного числа.</param>
 #pragma warning disable CA2260 // Используйте правильный параметр типа
-public readonly struct Complex(double real, double imaginary) : IComplexNumber<double, Complex>
+public readonly struct Complex(double real, double imaginary) : IComplexNumber<double, Complex>, IMpzTEquatable
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
 	public Complex(ReadOnlySpan<byte> bytes, int order) : this(bytes.Length < sizeof(double) << 1
@@ -271,9 +271,109 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// </returns>
 	public static Complex Cosh(Complex value) => IComplexNumber<double, Complex>.CosInterface(value);
 
+#pragma warning disable IDE0079 // Удалить ненужное подавление
+#pragma warning disable S1244
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="byte"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(byte other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="short"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(short other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ushort"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ushort other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="int"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(int other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="uint"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(uint other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="long"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(long other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ulong"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ulong other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpzT"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(MpzT other) => other.Equals(Real) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpuT"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(MpuT other) => other.Equals(Real) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="float"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(float other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="double"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(double other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="decimal"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(decimal other) => ((LongDecimal)Real).Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongReal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongDecimal"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongDecimal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="LongReal"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(LongReal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="LongDecimal"/>.
+	/// См. описание <see cref="Equals(Complex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(LongDecimal other) => Real.Equals(other) && Imaginary.Equals(0);
+
 	public bool Equals(Complex other) => Real.Equals(other.Real) && Imaginary.Equals(other.Imaginary);
 	public override bool Equals([NotNullWhen(true)] object? obj) =>
 		((IComplexNumber<double, Complex>)this).EqualsInterface(obj);
+#pragma warning restore S1244
+#pragma warning restore IDE0079 // Удалить ненужное подавление
 
 	/// <summary>
 	/// Вычисляет e в степени данного числа (экспоненту).
@@ -454,12 +554,12 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	public static Complex MaxMagnitudeNumber(Complex x, Complex y) => Abs(x) > Abs(y) ? x : y;
 	public static Complex MinMagnitude(Complex x, Complex y) => Abs(MinMagnitudeNumber(x, y));
 	public static Complex MinMagnitudeNumber(Complex x, Complex y) => Abs(x) < Abs(y) ? x : y;
-	public static Complex Parse(string s, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, provider);
+	public static Complex Parse(ReadOnlySpan<char> s) => Parse(s, NumberStyles.Float, null);
+	public static Complex Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => Parse(s, NumberStyles.Float, provider);
 	public static Complex Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
 		System.Numerics.Complex.Parse(s, style, provider);
-	public static Complex Parse(ReadOnlySpan<char> s, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, provider);
+	public static Complex Parse(string s) => Parse(s.AsSpan(), NumberStyles.Float, null);
+	public static Complex Parse(string s, IFormatProvider? provider) => Parse(s.AsSpan(), NumberStyles.Float, provider);
 	public static Complex Parse(string s, NumberStyles style, IFormatProvider? provider) =>
 		System.Numerics.Complex.Parse(s, style, provider);
 
@@ -717,8 +817,30 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	public static bool TryConvertFromTruncating<TOther>(TOther value, [MaybeNullWhen(false)] out Complex result)
 		where TOther : INumberBase<TOther>
 	{
-		result = System.Numerics.Complex.CreateTruncating(value);
-		return true;
+		result = value switch
+		{
+			byte n => new(n, 0),
+			short n => new(n, 0),
+			ushort n => new(n, 0),
+			int n => new(n, 0),
+			uint n => new(n, 0),
+			long n => new(n, 0),
+			ulong n => new(n, 0),
+			MpzT n => new((double)n, 0),
+			MpuT n => new((double)n, 0),
+			float r => new(r, 0),
+			double r => new(r, 0),
+			decimal r => r.ToReal(),
+			UnsignedLongReal r => new((double)r, 0),
+			UnsignedLongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new((double)r2, 0) : default,
+			LongReal r => new((double)r, 0),
+			LongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new((double)r2, 0) : default,
+			System.Numerics.Complex c => c,
+			Complex c => c,
+			string s => TryParse(s, out var c) ? c : default,
+			_ => default,
+		};
+		return value == default || value.Equals(0) || result != default;
 	}
 
 	public static bool TryConvertToChecked<TOther>(Complex value, [MaybeNullWhen(false)] out TOther result)
@@ -729,34 +851,34 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 		where TOther : INumberBase<TOther> => throw new NotImplementedException();
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
+	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
+	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out Complex result) =>
+		TryParse(s, NumberStyles.None, null, out result);
 	public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out Complex result) =>
 		TryParse(s, NumberStyles.None, provider, out result);
 
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out Complex result)
 	{
-		if (System.Numerics.Complex.TryParse(s, style, provider, out var other))
+		try
 		{
-			result = other;
+			result = Parse(s, style, provider);
 			return true;
 		}
-		else
+		catch (FormatException)
 		{
 			result = default;
 			return false;
 		}
 	}
 
-	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
-	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out Complex result) =>
-		TryParse(s, NumberStyles.None, null, out result);
+	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out Complex)"/>
+	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out Complex result) =>
+		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out Complex result) => TryParse(s.AsSpan(), NumberStyles.None, provider, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out Complex result) => TryParse(s.AsSpan(), style, provider, out result);
-	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out Complex)"/>
-	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out Complex result) =>
-		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 
 	/// <inheritdoc cref="IBinaryInteger{TSelf}.TryWriteBigEndian"/>
 	/// <remarks>

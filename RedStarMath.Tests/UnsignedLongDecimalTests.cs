@@ -50,7 +50,7 @@ public class UnsignedLongDecimalTests
 				var shiftAmount = Max(uz.DecLength - MantissaLength - 1, 0);
 				uz = uz.ShiftRightRoundDec(shiftAmount).ShiftLeftDec(shiftAmount);
 				uz /= op;
-				ulm = (UnsignedLongDecimal)(ulm / op);
+				ulm = ulm / op;
 				Validate();
 			}, () =>
 			{
@@ -861,20 +861,20 @@ public class UnsignedLongDecimalTests
 		{
 			dynamic num = ulm;
 			ProcessB(ulm, num);
-			num = ulm + 1;
+			num = ulm + 1u;
 			ProcessB(ulm, num);
 			if (ulm.CompareTo(0) != 0)
 			{
-				num = ulm - 1;
+				num = ulm - 1u;
 				ProcessB(ulm, num);
 			}
-			num = ulm * 2;
+			num = ulm * 2u;
 			ProcessB(ulm, num);
-			num = ulm / 2;
+			num = ulm / 2u;
 			ProcessB(ulm, num);
-			num = ulm * 3;
+			num = ulm * 3u;
 			ProcessB(ulm, num);
-			num = ulm / 3;
+			num = ulm / 3u;
 			ProcessB(ulm, num);
 			bytes.FillInPlace(random.Next(1000), _ => (byte)random.Next(256));
 			num = new UnsignedLongDecimal(bytes.AsSpan(), RandomOrder(), (int)Round(Pow(2, random.NextDouble() * 2) * 150));
@@ -974,20 +974,20 @@ public class UnsignedLongDecimalTests
 		{
 			dynamic num = ulm;
 			ProcessB(ulm, num);
-			num = ulm + 1;
+			num = ulm + 1u;
 			ProcessB(ulm, num);
 			if (ulm.CompareTo(0) != 0)
 			{
-				num = ulm - 1;
+				num = ulm - 1u;
 				ProcessB(ulm, num);
 			}
-			num = ulm * 2;
+			num = ulm * 2u;
 			ProcessB(ulm, num);
-			num = ulm / 2;
+			num = ulm / 2u;
 			ProcessB(ulm, num);
-			num = ulm * 3;
+			num = ulm * 3u;
 			ProcessB(ulm, num);
-			num = ulm / 3;
+			num = ulm / 3u;
 			ProcessB(ulm, num);
 			num = (byte)0;
 			Assert.AreEqual(ulm.Equals((MpuT)ulm) && ((MpuT)ulm).Equals(num), ulm.Equals(num));

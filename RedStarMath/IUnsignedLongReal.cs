@@ -1,6 +1,6 @@
 ﻿namespace RedStarMath;
 
-internal interface IUnsignedLongReal<TSelf> : ICloneable, IConvertible, IDisposable,
+internal interface IUnsignedLongReal<TSelf> : ICloneable, IConvertible, IDisposable, IMpzTEquatable,
 	IBinaryInteger<TSelf>, IFloatingPoint<TSelf> where TSelf : IUnsignedLongReal<TSelf>
 {
 	internal TSelf? Exponent { get; }

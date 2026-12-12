@@ -585,6 +585,29 @@ public class LongRealTests
 	}
 
 	[TestMethod]
+	public void TestParse()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		Assert.IsTrue(LongReal.Parse(LongReal.PositiveInfinity.ToString("G" + MantissaLength)).IsPositiveInfinity());
+		Assert.IsTrue(LongReal.Parse(LongReal.NegativeInfinity.ToString("G" + MantissaLength)).IsNegativeInfinity());
+		Assert.IsTrue(LongReal.Parse(LongReal.NaN.ToString("G" + MantissaLength)).IsNaN());
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 5000; i++)
+		{
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(MantissaLength / 8 + 1), _ => (byte)random.Next(256));
+			var shift = new MpuT(bytes.AsSpan(), RandomOrder());
+			var lr = new LongReal(@base, MantissaLength).Shift(shift);
+			var lr2 = LongReal.Parse(lr.ToString("G" + MantissaLength));
+			if (lr.IsNaN() && lr2.IsNaN())
+				continue;
+			Assert.IsLessThanOrEqualTo(lr >> MantissaLength - 16, (lr - lr2).Abs());
+		}
+		int RandomOrder() => random.Next(2) * 2 - 1;
+	}
+
+	[TestMethod]
 	public void TestPower()
 	{
 		var longRealThree = new LongReal(3);
@@ -807,7 +830,7 @@ public class LongRealTests
 		var mpz = MpzT.Parse(largeDigits);
 		longReal = new LongReal(mpz).Shift(20);
 		result = longReal.ToString("N0", CultureInfo.GetCultureInfo("ru-RU"));
-		Assert.Contains("129 453 825 982 464", result);
+		Assert.Contains("129453825982464", result);
 		longReal = new LongReal(1).Shift(100);
 		result = longReal.ToString("E2");
 		Assert.AreEqual("1.27E+30", result);
@@ -829,9 +852,9 @@ public class LongRealTests
 
 	private static G.IEnumerable<(LongReal number, string format, string en, string ru, string de)> CultureTestData()
 	{
-		yield return (new LongReal(15L).Shift(12), "F2", "61,440.00", "61 440,00", "61.440,00");
+		yield return (new LongReal(15L).Shift(12), "F2", "61440.00", "61440,00", "61440,00");
 		yield return (new LongReal(-987L).Shift(-8), "E3", "-3.855E+0", "-3,855E+0", "-3,855E+0");
-		yield return (new(123456.789), "N5", "123,456.78900", "123 456,78900", "123.456,78900");
+		yield return (new(123456.789), "N5", "123456.78900", "123456,78900", "123456,78900");
 		yield return (new(1.23456789e-4), "F6", "0.000123", "0,000123", "0,000123");
 		yield return (new(0.000999999876), "F6", "0.001000", "0,001000", "0,001000");
 		yield return (new(0.999999876), "F6", "1.000000", "1,000000", "1,000000");

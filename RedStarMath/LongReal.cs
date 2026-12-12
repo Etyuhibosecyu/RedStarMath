@@ -9,7 +9,7 @@
 /// В этом типе мантисса является двоичной, поэтому возможны ошибки при работе с десятичными числами.
 /// Если для вас это критично, используйте <see cref="LongDecimal"/>.
 /// </summary>
-public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvertible
+public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvertible, IMpzTEquatable
 {
 	private static readonly ConcurrentDictionary<int, MpzT> MantissaMasks = [], MantissaOverflows = [];
 	private static readonly LongReal ten = new(1uL << 62, 3, MinMantissaLength);
@@ -863,6 +863,24 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public object Clone() => new LongReal(m, e, MantissaLength);
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="byte"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(byte other) => CompareTo(new MpzT((uint)other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="short"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(short other) => CompareTo(new MpzT(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="ushort"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(ushort other) => CompareTo(new MpzT((uint)other));
+
+	/// <summary>
 	/// Сравнивает данное число с <see langword="int"/>.
 	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
 	/// </summary>
@@ -910,6 +928,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		var compared = e.CompareTo(other.BitLength - 1);
 		if (compared != 0)
 			return compared;
+		else if (Mpir.MpzCmpSi(m, 0) < 0)
+			return (MantissaOverflow + ~(m >> 1)).CompareTo(ShiftUniversal(-other, MantissaLength - other.BitLength + 1));
 		return (MantissaOverflow + (m >> 1)).CompareTo(ShiftUniversal(other, MantissaLength - other.BitLength + 1));
 	}
 
@@ -1137,6 +1157,24 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	}
 
 	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="byte"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(byte other) => CompareTo(other) == 0;
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="short"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(short other) => CompareTo(other) == 0;
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ushort"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ushort other) => CompareTo(other) == 0;
+
+	/// <summary>
 	/// Проверяет, равно ли данное число указанному числу типа <see langword="int"/>.
 	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
 	/// </summary>
@@ -1173,6 +1211,24 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public bool Equals(MpuT other) => CompareTo(other) == 0;
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="float"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(float other) => Equals(new LongReal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="double"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(double other) => Equals(new LongReal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="decimal"/>.
+	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(decimal other) => Equals(new LongDecimal(other));
+
+	/// <summary>
 	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
 	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
 	/// </summary>
@@ -1183,18 +1239,19 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public override bool Equals(object? obj) => obj switch
 	{
 		null => false,
-		byte y => CompareTo((int)y) == 0,
-		short si => CompareTo(si) == 0,
-		ushort usi => CompareTo((int)usi) == 0,
-		int i => CompareTo(i) == 0,
-		uint ui => CompareTo(ui) == 0,
-		long li => CompareTo(li) == 0,
-		ulong uli => CompareTo(uli) == 0,
-		MpzT z => CompareTo(z) == 0,
-		MpuT uz => CompareTo(uz) == 0,
-		float f => CompareTo(f) == 0,
-		double d => CompareTo(d) == 0,
-		LongReal lr => CompareTo(lr) == 0,
+		byte n => CompareTo((int)n) == 0,
+		short n => CompareTo(n) == 0,
+		ushort n => CompareTo((int)n) == 0,
+		int n => CompareTo(n) == 0,
+		uint n => CompareTo(n) == 0,
+		long n => CompareTo(n) == 0,
+		ulong n => CompareTo(n) == 0,
+		MpzT n => CompareTo(n) == 0,
+		MpuT n => CompareTo(n) == 0,
+		float r => CompareTo(r) == 0,
+		double r => CompareTo(r) == 0,
+		UnsignedLongReal r => CompareTo(r) == 0,
+		LongReal r => CompareTo(r) == 0,
 		BigInteger bi => CompareTo(new MpzT(bi)) == 0,
 		IConvertible ic => ic.Equals(this),
 		_ => false,
@@ -1691,19 +1748,28 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 			return new(mantissa & new MpzT(-2), new UnsignedLongReal(shiftAmount) - x.e - 1u, x.MantissaLength);
 	}
 
-	public static LongReal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => double.Parse(s, provider);
+	/// <summary>
+	/// Читает число из указанного <see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see>,
+	/// выбрасывая <see cref="FormatException"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s"><see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see> для чтения из него числа.</param>
+	/// <returns>Прочитанное число.</returns>
+	public static LongReal Parse(ReadOnlySpan<char> s) => Parse(s, NumberStyles.Float, null);
+
+	public static LongReal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => Parse(s, NumberStyles.Float, provider);
 	public static LongReal Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
-		double.Parse(s, style, provider);
+		(LongReal)LongDecimal.Parse(s, style, provider);
 
 	/// <summary>
 	/// Читает число из указанной строки, выбрасывая <see cref="FormatException"/> в случае неудачи.
 	/// </summary>
 	/// <param name="s">Строка для чтения из нее числа.</param>
 	/// <returns>Прочитанное число.</returns>
-	public static LongReal Parse(string s) => double.Parse(s, null);
+	public static LongReal Parse(string s) => Parse(s.AsSpan(), NumberStyles.Float, null);
 
-	public static LongReal Parse(string s, IFormatProvider? provider) => double.Parse(s, provider);
-	public static LongReal Parse(string s, NumberStyles style, IFormatProvider? provider) => double.Parse(s, style, provider);
+	public static LongReal Parse(string s, IFormatProvider? provider) => Parse(s.AsSpan(), NumberStyles.Float, provider);
+	public static LongReal Parse(string s, NumberStyles style, IFormatProvider? provider) =>
+		Parse(s.AsSpan(), style, provider);
 
 	/// <summary>
 	/// Возводит данное число в указанную степень.
@@ -2086,6 +2152,8 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 		divisor >>= 1;
 		(var reverse, localValue) = (localValue >= divisor) ? (true, oldDivisor - localValue) : (false, localValue);
 		var cos = localValue.CosInternal();
+		if (Mpir.MpzCmpSi(cos.m, 0) == 0 && Mpir.MpuCmpSi(cos.e.m, 0) == 0 && cos.e.e is null)
+			return new(ShiftedMantissaOverflow + 1, UnsignedLongReal.Zero, MantissaLength);
 		return ((reverse ? cos : AddInternal(One, -cos.ReciprocInternal().SquareInternal().ReciprocInternal(),
 			SafeMantissaLength()).ReciprocInternal().SqrtInternal().ReciprocInternal()) * sign)
 			.GetWithOtherML(MantissaLength);
@@ -2566,28 +2634,28 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongReal result)
 	{
-		if (double.TryParse(s, style, provider, out var doubleResult))
+		try
 		{
-			result = doubleResult;
+			result = Parse(s, style, provider);
 			return true;
 		}
-		else
+		catch (FormatException)
 		{
-			result = Zero;
+			result = default;
 			return false;
 		}
 	}
 
 	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out LongReal)"/>
 	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out LongReal result) =>
-		TryParse(s, NumberStyles.None, null, out result);
+		TryParse(s, NumberStyles.Float, null, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider,
-		[MaybeNullWhen(false)] out LongReal result) => TryParse(s.AsSpan(), NumberStyles.None, provider, out result);
+		[MaybeNullWhen(false)] out LongReal result) => TryParse(s.AsSpan(), NumberStyles.Float, provider, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongReal result) => TryParse(s.AsSpan(), style, provider, out result);
 	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out LongReal)"/>
 	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out LongReal result) =>
-		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
+		TryParse(s.AsSpan(), NumberStyles.Float, null, out result);
 
 	/// <inheritdoc cref="IBinaryInteger{TSelf}.TryWriteBigEndian"/>
 	public bool TryWriteBigEndian(Span<byte> destination, out int bytesWritten) =>

@@ -1,7 +1,7 @@
 ﻿namespace RedStarMath;
 
-internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
-	where T : struct, IFloatingPoint<T> where TSelf : struct, IComplexNumber<T, TSelf>
+internal interface IComplexNumber<T, TSelf> : INumber<TSelf> where T : struct,
+	IFloatingPoint<T> where TSelf : struct, IComplexNumber<T, TSelf>, IMpzTEquatable
 {
 	internal const string NoComparisons = "Ошибка, операции \"больше\" и \"меньше\" не определены для комплексных чисел.";
 	internal const string TooShort = "Ошибка, слишком короткая последовательность байт для преобразования в этот тип.";
@@ -136,6 +136,8 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		uint ui => (TSelf)this == TSelf.CreateTruncating(ui),
 		long li => (TSelf)this == TSelf.CreateTruncating(li),
 		ulong uli => (TSelf)this == TSelf.CreateTruncating(uli),
+		MpzT li => (TSelf)this == TSelf.CreateTruncating(li),
+		MpuT uli => (TSelf)this == TSelf.CreateTruncating(uli),
 		float f => (TSelf)this == TSelf.CreateTruncating(f),
 		double r => (TSelf)this == TSelf.CreateTruncating(r),
 		decimal m => (TSelf)this == TSelf.CreateTruncating(m),
@@ -218,6 +220,35 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 	}
 
 	internal static TSelf LogInterface(TSelf value, T baseValue) => LogInterface(value) / Log(baseValue);
+
+	internal static TSelf ParseInterface(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
+	{
+		if (style.HasFlag(NumberStyles.AllowTrailingSign) || style.HasFlag(NumberStyles.AllowParentheses)
+			|| style.HasFlag(NumberStyles.AllowThousands) || style.HasFlag(NumberStyles.AllowCurrencySymbol)
+			|| style.HasFlag(NumberStyles.AllowHexSpecifier) || style.HasFlag(NumberStyles.AllowBinarySpecifier))
+			throw new ArgumentException("Такой стиль не поддерживается.");
+		var trimmed = s;
+		if (style.HasFlag(NumberStyles.AllowLeadingWhite))
+			trimmed = trimmed.TrimStart();
+		if (style.HasFlag(NumberStyles.AllowTrailingWhite))
+			trimmed = trimmed.TrimEnd();
+		// Это условие проверяется независимо от предыдущих двух!
+		if (trimmed.IsEmpty)
+			throw new FormatException($"Неожиданное завершение строки в позиции {s.Length}.");
+		else if (trimmed.Length < 6 || trimmed[0] != '(' || trimmed[^1] != ')')
+			throw new FormatException("Некорректный формат комплексного числа."
+				+ " Оно записывается в формате (Real, Imaginary), со скобками и пробелом.");
+		var separator = trimmed.IndexOf(", ");
+		if (separator < 2 || separator >= trimmed.Length - 3)
+			throw new FormatException("Некорректный формат комплексного числа."
+				+ " Оно состоит из двух частей, действительной и мнимой, разделяемых запятой с пробелом.");
+		var real = trimmed[1..separator];
+		var imaginary = trimmed[(separator + 2)..^1];
+		if (imaginary.IndexOf(", ") >= 0)
+			throw new FormatException("Некорректный формат комплексного числа."
+				+ " Оно состоит из двух частей, не больше.");
+		return TSelf.Creator(T.Parse(real, style, provider), T.Parse(imaginary, style, provider));
+	}
 
 	private static T Power(T value, T power) => (value, power) switch
 	{
@@ -308,20 +339,20 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 		else if (TSelf.IsPositiveInfinity(value))
 			return TSelf.Creator(value.Real switch
 			{
-				double r => (T)(object)double.PositiveInfinity,
-				decimal d => throw new OverflowException("Тип decimal не поддерживает бесконечность и неопределенность."),
-				LongReal lr => (T)(object)LongReal.PositiveInfinity,
-				LongDecimal lm => (T)(object)LongReal.PositiveInfinity,
+				double => (T)(object)double.PositiveInfinity,
+				decimal => throw new OverflowException("Тип decimal не поддерживает бесконечность и неопределенность."),
+				LongReal => (T)(object)LongReal.PositiveInfinity,
+				LongDecimal => (T)(object)LongDecimal.PositiveInfinity,
 				_ => throw new InvalidCastException("Поддерживаются типы double, decimal, "
 					+ nameof(LongReal) + " и " + nameof(LongDecimal) + '.'),
 			}, T.Zero);
 		else if (TSelf.IsNegativeInfinity(value))
 			return TSelf.Creator(value.Real switch
 			{
-				double r => (T)(object)double.NaN,
-				decimal d => throw new OverflowException("Тип decimal не поддерживает бесконечность и неопределенность."),
-				LongReal lr => (T)(object)LongReal.NaN,
-				LongDecimal lm => (T)(object)LongReal.NaN,
+				double => (T)(object)double.NaN,
+				decimal => throw new OverflowException("Тип decimal не поддерживает бесконечность и неопределенность."),
+				LongReal => (T)(object)LongReal.NaN,
+				LongDecimal => (T)(object)LongDecimal.NaN,
 				_ => throw new InvalidCastException("Поддерживаются типы double, decimal, "
 					+ nameof(LongReal) + " и " + nameof(LongDecimal) + '.'),
 			}, T.Zero);
@@ -366,7 +397,7 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf>
 			&& mllm > Math.Max(clm.GetSignificandBitLength(), dlm.GetSignificandBitLength())
 			&& new LongDecimal(clm, mllm) is T newClm && new LongDecimal(dlm, mllm) is T newDlm)
 			(c, d) = (newClm, newDlm);
-		var resultReal = a * b - c * d;
+		var resultReal = a * c - b * d;
 		var resultImaginary = c * b + a * d;
 		return TSelf.Creator(resultReal, resultImaginary);
 	}

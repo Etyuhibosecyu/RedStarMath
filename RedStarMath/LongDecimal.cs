@@ -1,4 +1,6 @@
-﻿namespace RedStarMath;
+﻿using NStar.Dictionaries;
+
+namespace RedStarMath;
 
 /// <summary>
 /// Представляет действительное число с плавающей точкой,
@@ -10,7 +12,7 @@
 /// В этом типе мантисса является десятичной, поэтому десятичные числа обрабатываются с максимально возможной точностью.
 /// Это самый медленный тип действительных чисел в .NStar.
 /// </summary>
-public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IConvertible
+public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IConvertible, IMpzTEquatable
 {
 	private static readonly LongDecimal[] DoublePowers = GC.AllocateUninitializedArray<LongDecimal>(2100);
 	private static readonly ConcurrentDictionary<int, MpzT> MantissaOverflows = [], ShiftedMantissaOverflows = [];
@@ -324,6 +326,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "017629558446303949556121139345076034361552720692491855755693170131210156168842305939504378"
 			+ "174803932181330360703300358500923900273317087326542509927981709828840002914952163860442413"
 			+ "204866019282540978878079435439036139817399721327316646455742"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> EDic { get; } = [];
 	/// <summary>Gets the mathematical constant ln2.</summary>
 	public static LongDecimal Ln2 { get; } = new(new MpzT("11862943611198906188344642429163531361510002687205105082413600"
 			+ "189867872439393894312117266539928373750840029620411413714673710404715162611140653415032701"
@@ -359,6 +362,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "179444064333262567566583135261499745971492778565387470196815560987900098679975252951014063"
 			+ "244322780696905988498344967468122732452766987362233683341138504295027678612769107437253755"
 			+ "946577911177432688595124895107847327389777556477803499620549"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> Ln2Dic { get; } = [];
 	/// <summary>Gets the mathematical constant ln10.</summary>
 	public static LongDecimal Ln10 { get; } = new(new MpzT("2605170185988091368035982909368728415202202977257545952066655"
 			+ "801935145219354704960471994410179196596683935568084572497266819050930165613513332574738197"
@@ -394,6 +398,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "514424910785052358747304868881121190673183078320625048960298626469144907759048778073678472"
 			+ "901015763462719422476290647403016826982244648781855363449499215911598302727965762116571481"
 			+ "076001306743311106028392664483836175242036409838985302967786"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> Ln10Dic { get; } = [];
 	/// <summary>Gets the mathematical constant log₁₀2.</summary>
 	public static LongDecimal Log10of2 { get; } = new(new MpzT("4020599913279623904274777894489860535363797629242170826208549"
 			+ "222542163785488490189738545042363723440813689543828619907581895357622670470119993846674093"
@@ -429,15 +434,18 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "629091963578797576191626195406588836909995079351169377043039857960156878955705499881387366"
 			+ "592520675293939028563833094202269696561962319807783403264520396006671766687690694765674051"
 			+ "356046367723730261012441592281299233034394883966725210502499"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> Log10of2Dic { get; } = [];
 	private int MantissaByteLength => (int)Math.Ceiling((MantissaLength + Math.Log10(36d)) * Math.Log(10d, 256d));
 	private MpzT MantissaOverflow => MantissaOverflows.GetOrAdd(MantissaLength, MpuTPowerOf10);
 	public static LongDecimal MultiplicativeIdentity => One;
 	public static LongDecimal NaN { get; }
 		= new(MpuTPowerOf10(MinMantissaLength) * 18 + 4, UnsignedLongDecimal.Zero, MinMantissaLength);
 	private MpzT NaNMantissa => ShiftedMantissaOverflow + 4;
+	private static string? NaNString { get; } = NaN.ToString();
 	public static LongDecimal NegativeInfinity { get; }
 		= new(MpuTPowerOf10(MinMantissaLength) * 18 + 3, UnsignedLongDecimal.Zero, MinMantissaLength);
 	private MpzT NegativeInfinityMantissa => ShiftedMantissaOverflow + 3;
+	private static string? NegativeInfinityString { get; } = NegativeInfinity.ToString();
 	public static LongDecimal NegativeOne { get; } = new(-2, UnsignedLongDecimal.Zero, MinMantissaLength);
 	public static LongDecimal One { get; } = new(MpzT.Zero, UnsignedLongDecimal.Zero, MinMantissaLength);
 	/// <summary>Получает (двоичный) порядок числа: количество бит в целой части для чисел &gt;= 1 и 0 для &lt; 1.</summary>
@@ -476,8 +484,10 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "462885904969874374220291530807180559868807484014621157078124396774895616956979366642891427"
 			+ "737503887012860436906382096962010741229361349838556382395879904122839326857508881287490247"
 			+ "436384359996782031839123629350285382479497881814372988463924"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> PiDic { get; } = [];
 	public static LongDecimal PositiveInfinity { get; }
 		= new(MpuTPowerOf10(MinMantissaLength) * 18 + 2, UnsignedLongDecimal.Zero, MinMantissaLength);
+	private static string? PositiveInfinityString { get; } = PositiveInfinity.ToString();
 	private MpzT PositiveInfinityMantissa => ShiftedMantissaOverflow + 2;
 	public static int Radix => 10;
 	private MpzT ShiftedMantissaOverflow => ShiftedMantissaOverflows.GetOrAdd(MantissaLength, x => MpuTPowerOf10(x) * 18);
@@ -536,6 +546,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			+ "925771809939748748440583061614361119737614968029242314156248793549791233913958733285782855"
 			+ "475007774025720873812764193924021482458722699677112764791759808245678653715017762574980494"
 			+ "872768719993564063678247258700570764958995763628745976927846"), UnsignedLongDecimal.Zero, DefaultMantissaLength);
+	private static Dictionary<int, LongDecimal> TauDic { get; } = [];
 	/// <summary>Gets the mathematical constant 2.</summary>
 	public static LongDecimal Two { get; } = new(Unsafe.As<MpzT>(MpuTTwo), MinMantissaLength);
 	public static LongDecimal Zero { get; }
@@ -561,7 +572,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public LongDecimal Acos()
 	{
 		if (Abs() < One >> MantissaLength / 2)
-			return Pi.GetWithOtherML(MantissaLength) / 2;
+			return GetPi(MantissaLength) / 2;
 		else if (Mpir.MpzCmp(m, ShiftedMantissaOverflow) > 0)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		else if ((m & 1) == 0)
@@ -571,7 +582,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			else if (Mpir.MpzCmpSi(m, 0) == 0)
 				return new(ShiftedMantissaOverflow + 1, UnsignedLongDecimal.Zero, MantissaLength);
 			else if (Mpir.MpzCmpSi(m, -2) == 0)
-				return Pi.GetWithOtherML(MantissaLength);
+				return GetPi(MantissaLength);
 			else
 				return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		}
@@ -581,7 +592,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			MantissaLength + 100);
 		threshold = threshold.SqrtInternal().ReciprocInternal();
 		if (localValue == threshold)
-			return (2 - sign) * Pi.GetWithOtherML(MantissaLength) / 4;
+			return (2 - sign) * GetPi(MantissaLength) / 4;
 		var reverse = localValue < threshold;
 		if (reverse)
 			localValue = AddInternal(One, -localValue.ReciprocInternal().SquareInternal().ReciprocInternal(),
@@ -592,9 +603,9 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			MantissaLength + 100).ReciprocInternal().SqrtInternal().ReciprocInternal();
 		localValue = localValue.AsinInternal() * 2;
 		if (reverse)
-			localValue = Pi.GetWithOtherML(MantissaLength + 100) / 2 - localValue;
+			localValue = GetPi(MantissaLength + 100) / 2 - localValue;
 		if (sign < 0)
-			localValue = Pi.GetWithOtherML(MantissaLength + 100) - localValue;
+			localValue = GetPi(MantissaLength + 100) - localValue;
 		return localValue.GetWithOtherML(MantissaLength);
 	}
 
@@ -922,9 +933,9 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			if (e != 0)
 				return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 			else if (Mpir.MpzCmpSi(m, 0) == 0)
-				return Pi.GetWithOtherML(MantissaLength) / 2;
+				return GetPi(MantissaLength) / 2;
 			else if (Mpir.MpzCmpSi(m, -2) == 0)
-				return -Pi.GetWithOtherML(MantissaLength) / 2;
+				return -GetPi(MantissaLength) / 2;
 			else
 				return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
 		}
@@ -934,7 +945,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			MantissaLength + 100);
 		threshold = threshold.SqrtInternal().ReciprocInternal();
 		if (localValue == threshold)
-			return (2 - sign) * Pi.GetWithOtherML(MantissaLength) / 4;
+			return (2 - sign) * GetPi(MantissaLength) / 4;
 		var reverse = localValue > threshold;
 		if (!reverse)
 			localValue = AddInternal(One, -localValue.ReciprocInternal().SquareInternal().ReciprocInternal(),
@@ -945,7 +956,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			MantissaLength + 100).ReciprocInternal().SqrtInternal().ReciprocInternal();
 		localValue = localValue.AsinInternal() * 2;
 		if (reverse)
-			localValue = Pi.GetWithOtherML(MantissaLength + 100) / 2 - localValue;
+			localValue = GetPi(MantissaLength + 100) / 2 - localValue;
 		return (localValue * sign).GetWithOtherML(MantissaLength);
 	}
 
@@ -1042,7 +1053,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		if (Mpir.MpzCmp(x.m, x.NaNMantissa) == 0 || Mpir.MpzCmp(y.m, y.NaNMantissa) == 0
 			|| Mpir.MpzCmp(x.m, x.ZeroMantissa) == 0 && Mpir.MpzCmp(y.m, y.ZeroMantissa) == 0)
 			return NaN;
-		var pi = Pi.GetWithOtherML(Math.Max(x.MantissaLength, y.MantissaLength));
+		var pi = GetPi(Math.Max(x.MantissaLength, y.MantissaLength));
 		if (Abs(x) < Abs(y))
 		{
 			if (x / y == Zero)
@@ -1153,6 +1164,24 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public object Clone() => new LongDecimal(m, e, MantissaLength);
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="byte"/>.
+	/// См. описание <see cref="CompareTo(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(byte other) => CompareTo(new MpzT((uint)other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="short"/>.
+	/// См. описание <see cref="CompareTo(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(short other) => CompareTo(new MpzT(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="ushort"/>.
+	/// См. описание <see cref="CompareTo(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(ushort other) => CompareTo(new MpzT((uint)other));
+
+	/// <summary>
 	/// Сравнивает данное число с <see langword="int"/>.
 	/// См. описание <see cref="CompareTo(LongDecimal)"/> для более подробных сведений.
 	/// </summary>
@@ -1200,6 +1229,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var compared = e.CompareTo(other.DecLength - 1);
 		if (compared != 0)
 			return compared;
+		else if (Mpir.MpzCmpSi(m, 0) < 0)
+			return (MantissaOverflow + ~(m >> 1)).CompareTo(ShiftUniversal(-other, MantissaLength - other.DecLength + 1));
 		return (MantissaOverflow + (m >> 1)).CompareTo(ShiftUniversal(other, MantissaLength - other.DecLength + 1));
 	}
 
@@ -1217,6 +1248,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 
 	public int CompareTo(LongDecimal other)
 	{
+		if (other.m is null)
+			return 1;
 		MpzT smoDiff = m - ShiftedMantissaOverflow, smoDiffOther = other.m - other.ShiftedMantissaOverflow;
 		if (Mpir.MpzCmpSi(smoDiff, 4) == 0 || Mpir.MpzCmpSi(smoDiffOther, 4) == 0)
 			return int.MinValue;
@@ -1304,7 +1337,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var abs = Abs();
 		if (abs >= Tau << MantissaLength)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		var divisor = Tau.GetWithOtherML(MantissaLength + 100);
+		var divisor = GetTau(MantissaLength + 100);
 		var localValue = abs.GetWithOtherML(MantissaLength + 100) % divisor;
 		var tolerance = new LongDecimal(MpzT.One, MantissaLength - 2, MantissaLength);
 		if (Abs(localValue) <= tolerance || Abs(localValue - divisor) <= tolerance)
@@ -1429,6 +1462,24 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	}
 
 	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="byte"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(byte other) => CompareTo(other) == 0;
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="short"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(short other) => CompareTo(other) == 0;
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ushort"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ushort other) => CompareTo(other) == 0;
+
+	/// <summary>
 	/// Проверяет, равно ли данное число указанному числу типа <see langword="int"/>.
 	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
 	/// </summary>
@@ -1465,28 +1516,61 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public bool Equals(MpuT other) => CompareTo(other) == 0;
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="float"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(float other) => Equals(new LongDecimal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="double"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(double other) => Equals(new LongDecimal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="decimal"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(decimal other) => Equals(new LongDecimal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongReal other) => Equals(new LongDecimal(other));
+
+	/// <summary>
 	/// Сравнивает данное число с <see cref="UnsignedLongDecimal"/>.
 	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
 	/// </summary>
 	public bool Equals(UnsignedLongDecimal other) => Equals(new LongDecimal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="LongReal"/>.
+	/// См. описание <see cref="Equals(LongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(LongReal other) => Equals(new LongDecimal(other));
 
 	public bool Equals(LongDecimal other) => CompareTo(other) == 0;
 
 	public override bool Equals(object? obj) => obj switch
 	{
 		null => false,
-		byte y => CompareTo((int)y) == 0,
-		short si => CompareTo(si) == 0,
-		ushort usi => CompareTo((int)usi) == 0,
-		int i => CompareTo(i) == 0,
-		uint ui => CompareTo(ui) == 0,
-		long li => CompareTo(li) == 0,
-		ulong uli => CompareTo(uli) == 0,
-		MpzT z => CompareTo(z) == 0,
-		MpuT uz => CompareTo(uz) == 0,
-		float f => CompareTo(f) == 0,
-		double d => CompareTo(d) == 0,
-		LongDecimal lr => CompareTo(lr) == 0,
+		byte n => CompareTo((int)n) == 0,
+		short n => CompareTo(n) == 0,
+		ushort n => CompareTo((int)n) == 0,
+		int n => CompareTo(n) == 0,
+		uint n => CompareTo(n) == 0,
+		long n => CompareTo(n) == 0,
+		ulong n => CompareTo(n) == 0,
+		MpzT n => CompareTo(n) == 0,
+		MpuT n => CompareTo(n) == 0,
+		float r => CompareTo(r) == 0,
+		double r => CompareTo(r) == 0,
+		UnsignedLongReal r => CompareTo(r) == 0,
+		UnsignedLongDecimal r => CompareTo(r) == 0,
+		LongReal r => CompareTo(r) == 0,
+		LongDecimal r => CompareTo(r) == 0,
 		BigInteger bi => CompareTo(new MpzT(bi)) == 0,
 		IConvertible ic => ic.Equals(this),
 		_ => false,
@@ -1502,7 +1586,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	/// для неопределенности - неопределенность;<br />
 	/// в остальных случаях - e в степени данного числа (экспонента).
 	/// </returns>
-	public LongDecimal Exp() => (this / Ln10.GetWithOtherML(MantissaLength)).PowerOf10();
+	public LongDecimal Exp() => (this / GetLn10(MantissaLength)).PowerOf10();
 
 	/// <summary>
 	/// Вычисляет e в степени указанного числа (экспоненту).
@@ -1515,7 +1599,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	/// для неопределенности - неопределенность;<br />
 	/// в остальных случаях - e в степени <paramref name="value"/> (экспонента).
 	/// </returns>
-	public static LongDecimal Exp(LongDecimal value) => (value / Ln10.GetWithOtherML(value.MantissaLength)).PowerOf10();
+	public static LongDecimal Exp(LongDecimal value) => (value / GetLn10(value.MantissaLength)).PowerOf10();
 
 	/// <summary>
 	/// Возвращает наибольшее целое число, которое не больше данного числа:
@@ -1620,7 +1704,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		{
 			// Очень большое число — добавляем trailing нули
 			ReadOnlySpan<char> chars = [.. mantissaDigits, .. RedStarLinq.Fill('0', decimalPosition - mantissaDigits.Length)];
-			result.Append(FormatInsertGroupSeparators(chars, nfi));
+			result.Append(chars);
 			if (precision != 0)
 			{
 				result.Append(nfi.NumberDecimalSeparator);
@@ -1630,7 +1714,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		else
 		{
 			// Число в нормальном диапазоне
-			result.Append(FormatInsertGroupSeparators(mantissaDigits.AsSpan(0, decimalPosition), nfi));
+			result.Append(mantissaDigits.AsSpan(0, decimalPosition));
 			result.Append(nfi.NumberDecimalSeparator);
 			result.Append(mantissaDigits.AsSpan(decimalPosition,
 				Math.Min(precision, mantissaDigits.Length - decimalPosition)));
@@ -1659,12 +1743,12 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		{
 			// Очень большое число — добавляем trailing нули
 			ReadOnlySpan<char> chars = [.. mantissaDigits, .. RedStarLinq.Fill('0', decimalPosition - mantissaDigits.Length)];
-			result.Append(FormatInsertGroupSeparators(chars, nfi));
+			result.Append(chars);
 		}
 		else
 		{
 			// Число в нормальном диапазоне
-			result.Append(FormatInsertGroupSeparators(mantissaDigits.AsSpan(0, decimalPosition), nfi));
+			result.Append(mantissaDigits.AsSpan(0, decimalPosition));
 			result.Append(nfi.NumberDecimalSeparator);
 			result.Append(mantissaDigits[decimalPosition..]);
 		}
@@ -1676,7 +1760,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	{
 		var exponent2 = exponent + 1;
 		if (exponent2.BitLength > 31)
-			return FormatExponential(mantissaDigits, exponent2, precision, nfi, result);
+			return FormatExponential(mantissaDigits, exponent, precision, nfi, result);
 		var decimalPosition = (int)exponent2; // Позиция десятичной точки
 		var exponentialLength = Math.Min(mantissaDigits.Length, precision + 1) + nfi.NumberDecimalSeparator.Length
 			+ Mpir.MpzSizeinbase(exponent2, 10) + (exponent2 >= 0 ? nfi.PositiveSign.Length : nfi.NegativeSign.Length) + 1;
@@ -1688,41 +1772,10 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 			fixedLength = decimalPosition;
 		else
 			fixedLength = mantissaDigits.Length + nfi.NumberDecimalSeparator.Length;
-		var sum = 0;
-		_ = nfi.NumberGroupSizes.Find(x =>
-		{
-			sum += x;
-			var value = sum >= decimalPosition;
-			if (!value)
-				fixedLength++;
-			return value;
-		});
-		fixedLength += nfi.NumberGroupSizes.Length == 0 || nfi.NumberGroupSizes[^1] == 0
-			? 0 : (decimalPosition - sum) / nfi.NumberGroupSizes[^1];
 		if (exponentialLength < fixedLength)
 			return FormatExponential(mantissaDigits, exponent, precision, nfi, result);
 		else
 			return FormatFixedPointAutoPrecision(mantissaDigits, exponent, precision, nfi, result);
-	}
-
-	private static ReadOnlySpan<char> FormatInsertGroupSeparators(ReadOnlySpan<char> input, NumberFormatInfo nfi)
-	{
-		if (input.Length < 3)
-			return input;
-		StringBuilder result = new();
-		var numberGroupIndex = 0;
-		var offset = 0;
-		for (var i = input.Length - 1; i >= 0; i--)
-		{
-			result.Append(input[i]);
-			if (i == 0 || input.Length - i - offset != nfi.NumberGroupSizes[numberGroupIndex])
-				continue;
-			result.Append([.. nfi.NumberGroupSeparator.Reverse()]);
-			offset += nfi.NumberGroupSizes[numberGroupIndex];
-			if (numberGroupIndex < nfi.NumberGroupSizes.Length - 1)
-				numberGroupIndex++;
-		}
-		return result.ToString().Reverse().ToArray();
 	}
 
 	private static string FormatStandardScientific(string mantissaDigits, MpzT exponent,
@@ -1868,6 +1921,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public int GetByteCount(bool saveMantissaLength) =>
 		MantissaByteLength + e.GetByteCount(false) + (saveMantissaLength ? sizeof(int) : 0);
 
+	private static LongDecimal GetE(int mantissaLength) =>
+		EDic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => E.GetWithOtherML(mantissaLength));
 	public int GetExponentByteCount() => e is null ? 0 : e.GetByteCount();
 	public int GetExponentShortestBitLength() => e is null ? 0 : e.GetShortestBitLength();
 
@@ -1880,8 +1935,18 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		return (hash * 16777619) ^ e.GetHashCode();
 	}
 
+	private static LongDecimal GetLn2(int mantissaLength) =>
+		Ln2Dic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => Ln2.GetWithOtherML(mantissaLength));
+	private static LongDecimal GetLn10(int mantissaLength) =>
+		Ln10Dic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => Ln10.GetWithOtherML(mantissaLength));
+	private static LongDecimal GetLog10of2(int mantissaLength) =>
+		Log10of2Dic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => Log10of2.GetWithOtherML(mantissaLength));
+	private static LongDecimal GetPi(int mantissaLength) =>
+		PiDic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => Pi.GetWithOtherML(mantissaLength));
 	public int GetSignificandBitLength() => MantissaLength;
 	public int GetSignificandByteCount() => MantissaByteLength;
+	private static LongDecimal GetTau(int mantissaLength) =>
+		TauDic.GetOrAdd(GetArrayLength(mantissaLength, 60), x => Tau.GetWithOtherML(mantissaLength));
 	TypeCode IConvertible.GetTypeCode() => TypeCode.Object;
 
 	internal LongDecimal GetWithOtherML(int mantissaLength)
@@ -2021,7 +2086,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		{
 			var mLog = LogInternal(new LongDecimal(MantissaOverflow + (m >> 1), MantissaLength + 100) >> MantissaLength);
 			var eLog = (m & 1) != 0 ? ~e : e;
-			return (eLog * Ln10.GetWithOtherML(MantissaLength + 100) + mLog).GetWithOtherML(MantissaLength);
+			return (eLog * GetLn10(MantissaLength + 100) + mLog).GetWithOtherML(MantissaLength);
 		}
 		else if ((m & 1) != 0)
 			return -LogInternal(One / GetWithOtherML(MantissaLength + 100)).GetWithOtherML(MantissaLength);
@@ -2073,7 +2138,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
-	public LongDecimal Log2() => Log() / Ln2.GetWithOtherML(MantissaLength);
+	public LongDecimal Log2() => Log() / GetLn2(MantissaLength);
 
 	/// <summary>
 	/// Вычисляет логарифм указанного числа по основанию 2.
@@ -2120,13 +2185,13 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		{
 			var mLog = LogInternal(new LongDecimal(MantissaOverflow + (m >> 1), MantissaLength + 100) >> MantissaLength);
 			var eLog = (m & 1) != 0 ? ~e : e;
-			return (eLog + mLog / Ln10.GetWithOtherML(MantissaLength + 100)).GetWithOtherML(MantissaLength);
+			return (eLog + mLog / GetLn10(MantissaLength + 100)).GetWithOtherML(MantissaLength);
 		}
 		else if ((m & 1) != 0)
-			return -(LogInternal(One / GetWithOtherML(MantissaLength + 100)) / Ln10.GetWithOtherML(MantissaLength + 100))
+			return -(LogInternal(One / GetWithOtherML(MantissaLength + 100)) / GetLn10(MantissaLength + 100))
 			.GetWithOtherML(MantissaLength);
 		else
-			return (LogInternal(GetWithOtherML(MantissaLength + 100)) / Ln10.GetWithOtherML(MantissaLength + 100))
+			return (LogInternal(GetWithOtherML(MantissaLength + 100)) / GetLn10(MantissaLength + 100))
 			.GetWithOtherML(MantissaLength);
 	}
 
@@ -2142,13 +2207,13 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
-	public static LongDecimal Log10(LongDecimal value) => value.Log() / Ln10.GetWithOtherML(value.MantissaLength);
+	public static LongDecimal Log10(LongDecimal value) => value.Log() / GetLn10(value.MantissaLength);
 
 	private static LongDecimal LogInternal(LongDecimal value)
 	{
 		var m = (int)GetArrayLength((long)value.MantissaLength * 83, 50);
 		var s = value * new LongDecimal(MpzT.One << m, value.MantissaLength);
-		return Pi.GetWithOtherML(value.MantissaLength) / AGM(One, 4 / s) / 2 - m * Ln2.GetWithOtherML(value.MantissaLength);
+		return GetPi(value.MantissaLength) / AGM(One, 4 / s) / 2 - m * GetLn2(value.MantissaLength);
 	}
 
 	/// <summary>Возвращает число x. Метод-заглушка, чтобы не удалять имя метода, если не осталось второго параметра.</summary>
@@ -2209,7 +2274,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	private LongDecimal NewtonExponent(LongDecimal frac)
 	{
 		var one = One.GetWithOtherML(MantissaLength + 100);
-		LongDecimal fracExponent = E.GetWithOtherML(MantissaLength + 100) * frac, prev;
+		LongDecimal fracExponent = GetE(MantissaLength + 100) * frac, prev;
 		do
 		{
 			prev = fracExponent;
@@ -2218,19 +2283,131 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		return fracExponent.GetWithOtherML(MantissaLength);
 	}
 
-	public static LongDecimal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => double.Parse(s, provider);
-	public static LongDecimal Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
-		double.Parse(s, style, provider);
+	/// <summary>
+	/// Читает число из указанного <see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see>,
+	/// выбрасывая <see cref="FormatException"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s"><see cref="ReadOnlySpan{char}"/> для чтения из него числа.</param>
+	/// <returns>Прочитанное число.</returns>
+	public static LongDecimal Parse(ReadOnlySpan<char> s) => Parse(s, NumberStyles.Float, null);
+
+	public static LongDecimal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => Parse(s, NumberStyles.Float, provider);
+
+	/// <summary>
+	/// Читает число из указанного <see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see> с указанным стилем,
+	/// выбрасывая <see cref="FormatException"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s"><see cref="ReadOnlySpan{char}"/> для чтения из него числа.</param>
+	/// <param name="style">
+	/// Стиль считываемого числа. Внимание, поддерживаются не все стили! Поддерживаемые стили:<br/>
+	/// <list type="-">
+	/// <item><see cref="NumberStyles.AllowLeadingWhite"/>;</item>
+	/// <item><see cref="NumberStyles.AllowTrailingWhite"/>;</item>
+	/// <item><see cref="NumberStyles.AllowLeadingSign"/>;</item>
+	/// <item><see cref="NumberStyles.AllowDecimalPoint"/>;</item>
+	/// <item><see cref="NumberStyles.AllowExponent"/>;</item>
+	/// <item>... и их комбинации, такие как <see cref="NumberStyles.Integer"/> или <see cref="NumberStyles.Float"/>.</item>
+	/// </list>
+	/// Остальные стили, такие как <see cref="NumberStyles.AllowParentheses"/>
+	/// или <see cref="NumberStyles.AllowHexSpecifier"/>, приводят к исключению <see cref="ArgumentException"/>.
+	/// </param>
+	/// <param name="provider">
+	/// Внимание, этот параметр игнорируется! Разделитель целой и дробной части корректно считывается как в виде точки,
+	/// так и в виде запятой, а разделитель групп разрядов не допускается.</param>
+	/// <returns></returns>
+	public static LongDecimal Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider)
+	{
+		if (style.HasFlag(NumberStyles.AllowTrailingSign) || style.HasFlag(NumberStyles.AllowParentheses)
+			|| style.HasFlag(NumberStyles.AllowThousands) || style.HasFlag(NumberStyles.AllowCurrencySymbol)
+			|| style.HasFlag(NumberStyles.AllowHexSpecifier) || style.HasFlag(NumberStyles.AllowBinarySpecifier))
+			throw new ArgumentException("Такой стиль не поддерживается.");
+		var trimmed = s;
+		if (style.HasFlag(NumberStyles.AllowLeadingWhite))
+			trimmed = trimmed.TrimStart();
+		if (style.HasFlag(NumberStyles.AllowTrailingWhite))
+			trimmed = trimmed.TrimEnd();
+		// Это условие проверяется независимо от предыдущих двух!
+		if (trimmed.IsEmpty)
+			throw new FormatException($"Неожиданное завершение строки в позиции {s.Length}.");
+		else if (trimmed.CompareTo(PositiveInfinityString, StringComparison.Ordinal) == 0)
+			return PositiveInfinity;
+		else if (trimmed.CompareTo(NegativeInfinityString, StringComparison.Ordinal) == 0)
+			return NegativeInfinity;
+		else if (trimmed.CompareTo(NaNString, StringComparison.Ordinal) == 0)
+			return NaN;
+		// Обрезанная часть строки состоит из пробелов, offset ищет первый не пробельный символ
+		var offset = s.IndexOf(trimmed[0]);
+		int i = 0, start = 0;
+		bool sign = false, dot = false, exp = false;
+		String @string = [];
+		LongDecimal @base = default;
+		s = trimmed;
+		for (; i < s.Length; i++)
+		{
+			var c = s[i];
+			switch (c)
+			{
+				case '+' or '-':
+				if (!exp && !style.HasFlag(NumberStyles.AllowLeadingSign) || sign || dot || i != start)
+					throw new FormatException($"Некорректный символ '{c}' в позиции {i + offset}.");
+				if (c == '+')
+					start++;
+				sign = true;
+				break;
+				case 'E' or 'e':
+				if (!style.HasFlag(NumberStyles.AllowExponent) || exp || i == start || i == start + 1 && s[start] is '+' or '-')
+					throw new FormatException($"Некорректный символ '{c}' в позиции {i + offset}.");
+				@base = MpzT.Parse([.. @string, .. s[start..i]]);
+				if (dot)
+					@base >>= i - start;
+				start = i + 1;
+				sign = dot = false;
+				exp = true;
+				break;
+				case ',' or '.':
+				if (!style.HasFlag(NumberStyles.AllowDecimalPoint)
+    				|| dot || exp || i == start || i == start + 1 && s[start] is '+' or '-')
+					throw new FormatException($"Некорректный символ '{c}' в позиции {i + offset}.");
+				@string.AddRange(s[start..i]);
+				start = i + 1;
+				dot = true;
+				break;
+				case >= '0' and <= '9':
+				break;
+				default:
+				throw new FormatException($"Некорректный символ '{c}' в позиции {i + offset}.");
+			}
+		}
+		if (i == start || i == start + 1 && s[start] is '+' or '-')
+			throw new FormatException($"Неожиданное завершение строки в позиции {i + offset}.");
+		if (exp)
+		{
+			var shift = MpzT.Parse(s[start..i]);
+			if (shift >= 0)
+				return @base << (MpuT)shift;
+			else
+				return @base >> (MpuT)(-shift);
+		}
+		else
+		{
+			@base = MpzT.Parse([.. @string, .. s[start..i]]);
+			if (dot)
+				return @base >> i - start;
+			else
+				return @base;
+		}
+	}
 
 	/// <summary>
 	/// Читает число из указанной строки, выбрасывая <see cref="FormatException"/> в случае неудачи.
 	/// </summary>
 	/// <param name="s">Строка для чтения из нее числа.</param>
 	/// <returns>Прочитанное число.</returns>
-	public static LongDecimal Parse(string s) => double.Parse(s, null);
+	public static LongDecimal Parse(string s) => Parse(s.AsSpan(), NumberStyles.Float, null);
 
-	public static LongDecimal Parse(string s, IFormatProvider? provider) => double.Parse(s, provider);
-	public static LongDecimal Parse(string s, NumberStyles style, IFormatProvider? provider) => double.Parse(s, style, provider);
+	public static LongDecimal Parse(string s, IFormatProvider? provider) => Parse(s.AsSpan(), NumberStyles.Float, provider);
+	public static LongDecimal Parse(string s, NumberStyles style, IFormatProvider? provider) =>
+		Parse(s.AsSpan(), style, provider);
 
 	/// <summary>
 	/// Возводит данное число в указанную степень.
@@ -2313,7 +2490,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	{
 		if (IsInteger() && this < uint.MaxValue)
 			return Two.GetWithOtherML(MantissaLength).Power((uint)this);
-		return (this * Log10of2.GetWithOtherML(MantissaLength)).PowerOf10();
+		return (this * GetLog10of2(MantissaLength)).PowerOf10();
 	}
 
 	/// <summary>
@@ -2355,11 +2532,11 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var floor = Floor();
 		LongDecimal floorExponent = floor < 0 ? new(MpzT.One, (UnsignedLongDecimal)~floor, MantissaLength + 100)
 			: new(MpzT.Zero, (UnsignedLongDecimal)floor, MantissaLength + 100);
-		var frac = (GetWithOtherML(MantissaLength + 100) - floor) * Ln10.GetWithOtherML(MantissaLength + 100);
+		var frac = (GetWithOtherML(MantissaLength + 100) - floor) * GetLn10(MantissaLength + 100);
 		if (frac >= Two)
-			floorExponent *= E.GetWithOtherML(MantissaLength + 100).SquareInternal();
+			floorExponent *= GetE(MantissaLength + 100).SquareInternal();
 		else if (frac >= One)
-			floorExponent *= E.GetWithOtherML(MantissaLength + 100);
+			floorExponent *= GetE(MantissaLength + 100);
 		frac = frac.Frac();
 		if (Mpir.MpzCmp(frac.m, frac.ZeroMantissa) == 0)
 			return floorExponent.GetWithOtherML(MantissaLength);
@@ -2415,7 +2592,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var quotient = mantissaOverflow.ShiftLeftDec(MantissaLength + 1) / (mantissaOverflow + (m >> 1));
 		var shiftAmount = quotient.DecLength - MantissaLength - 1;
 		quotient = quotient.ShiftRightRoundDec(shiftAmount) - mantissaOverflow;
-		return new(quotient << 1 | (m & 1) ^ 1, Mpir.MpzCmpSi(m, 1) <= 0 ? e - (1u - (m & 1u) * 2u) : e, MantissaLength);
+		return new(quotient << 1 | (m & 1) ^ 1, Mpir.MpzCmpSi(m, 1) <= 0 ? e - 1u + (m & 1u) * 2u : e, MantissaLength);
 	}
 
 	/// <summary>
@@ -2586,7 +2763,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var abs = Abs();
 		if (abs >= Tau << MantissaLength)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		var divisor = Tau.GetWithOtherML(MantissaLength * 2);
+		var divisor = GetTau(MantissaLength * 2);
 		var localValue = this - Floor(GetWithOtherML(MantissaLength * 2) / divisor) * divisor;
 		var tolerance = new LongDecimal(MpzT.One, MantissaLength - 2, MantissaLength);
 		if (Abs(localValue) <= tolerance || Abs(localValue - divisor) <= tolerance)
@@ -2768,7 +2945,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public LongDecimal Tan()
 	{
 		var cos = Cos();
-		var tau = Tau.GetWithOtherML(MantissaLength);
+		var tau = GetTau(MantissaLength);
 		var result = Sqrt(1 - cos.Square()) / cos;
 		if (this - Floor(this / tau) * tau >= tau / 2)
 			result = -result;
@@ -2816,19 +2993,15 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 
 	private LongDecimal TaylorExponent(LongDecimal fracOriginal)
 	{
-		LongDecimal frac = fracOriginal.ReciprocInternal(), fracPow = frac;
+		LongDecimal frac = fracOriginal, fracPow = frac;
 		LongDecimal factorial = new(MpzT.Zero, UnsignedLongDecimal.Zero, MantissaLength + 100);
 		LongDecimal rowSum = factorial + fracOriginal, prev;
 		var i = 2u;
 		do
 		{
 			prev = rowSum;
-#pragma warning disable IDE0079 // Удалить ненужное подавление
-#pragma warning disable S1121
-			rowSum += MultiplyInternal(fracPow = MultiplyInternal(fracPow, frac, MantissaLength + 100),
-				factorial = MultiplyUiInternal(factorial, i++, MantissaLength + 100), MantissaLength + 100).ReciprocInternal();
-#pragma warning restore S1121
-#pragma warning restore IDE0079 // Удалить ненужное подавление
+			fracPow = fracPow * frac / i++;
+			rowSum += fracPow;
 		} while (rowSum.e != prev.e || Mpir.MpzCmpabsUi((rowSum.m >> 1) - (prev.m >> 1), 1) > 0);
 		return rowSum.GetWithOtherML(MantissaLength);
 	}
@@ -3138,33 +3311,28 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongDecimal result)
 	{
-		if (decimal.TryParse(s, style, provider, out var decimalResult))
+		try
 		{
-			result = decimalResult;
+			result = Parse(s, style, provider);
 			return true;
 		}
-		else if (double.TryParse(s, style, provider, out var doubleResult))
+		catch (FormatException)
 		{
-			result = doubleResult;
-			return true;
-		}
-		else
-		{
-			result = Zero;
+			result = default;
 			return false;
 		}
 	}
 
 	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out LongDecimal)"/>
 	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out LongDecimal result) =>
-		TryParse(s, NumberStyles.None, null, out result);
+		TryParse(s, NumberStyles.Float, null, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider,
-		[MaybeNullWhen(false)] out LongDecimal result) => TryParse(s.AsSpan(), NumberStyles.None, provider, out result);
+		[MaybeNullWhen(false)] out LongDecimal result) => TryParse(s.AsSpan(), NumberStyles.Float, provider, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongDecimal result) => TryParse(s.AsSpan(), style, provider, out result);
 	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out LongDecimal)"/>
 	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out LongDecimal result) =>
-		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
+		TryParse(s.AsSpan(), NumberStyles.Float, null, out result);
 
 	/// <inheritdoc cref="IBinaryInteger{TSelf}.TryWriteBigEndian"/>
 	public bool TryWriteBigEndian(Span<byte> destination, out int bytesWritten) =>
@@ -3590,8 +3758,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static LongDecimal operator *(LongDecimal x, LongDecimal y)
 	{
 		var maxMantissaLength = Math.Max(x.MantissaLength, y.MantissaLength);
-        var shiftedMantissaOverflow = MpuTPowerOf10(maxMantissaLength) * 18;
-        if (Mpir.MpzCmp(x.m, x.NaNMantissa) == 0 || Mpir.MpzCmp(y.m, y.NaNMantissa) == 0)
+		var shiftedMantissaOverflow = MpuTPowerOf10(maxMantissaLength) * 18;
+		if (Mpir.MpzCmp(x.m, x.NaNMantissa) == 0 || Mpir.MpzCmp(y.m, y.NaNMantissa) == 0)
 			return new(shiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmp(x.m, x.ZeroMantissa) == 0 || Mpir.MpzCmp(y.m, y.ZeroMantissa) == 0)
 			return new(shiftedMantissaOverflow
@@ -3643,8 +3811,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var mantissaLength = x.MantissaLength;
 		if (y == 0)
 		{
-            var shiftedMantissaOverflow = MpuTPowerOf10(mantissaLength) * 18;
-            if (Mpir.MpzCmp(x.m, x.ZeroMantissa) == 0 || Mpir.MpzCmp(x.m, x.NaNMantissa) == 0)
+			var shiftedMantissaOverflow = MpuTPowerOf10(mantissaLength) * 18;
+			if (Mpir.MpzCmp(x.m, x.ZeroMantissa) == 0 || Mpir.MpzCmp(x.m, x.NaNMantissa) == 0)
 				return new(shiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, mantissaLength);
 			else
 				return new(shiftedMantissaOverflow + (x < 0 ? 3 : 2), UnsignedLongDecimal.Zero, mantissaLength);
@@ -3660,8 +3828,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static LongDecimal operator /(LongDecimal x, LongDecimal y)
 	{
 		var maxMantissaLength = Math.Max(x.MantissaLength, y.MantissaLength);
-        var shiftedMantissaOverflow = MpuTPowerOf10(maxMantissaLength) * 18;
-        if (Mpir.MpzCmp(x.m, x.NaNMantissa) == 0 || Mpir.MpzCmp(y.m, y.NaNMantissa) == 0)
+		var shiftedMantissaOverflow = MpuTPowerOf10(maxMantissaLength) * 18;
+		if (Mpir.MpzCmp(x.m, x.NaNMantissa) == 0 || Mpir.MpzCmp(y.m, y.NaNMantissa) == 0)
 			return new(shiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, maxMantissaLength);
 		else if (Mpir.MpzCmp(y.m, y.ZeroMantissa) == 0)
 		{

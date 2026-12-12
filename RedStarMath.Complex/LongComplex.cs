@@ -1,6 +1,6 @@
 ﻿namespace RedStarMath;
 #pragma warning disable CA2260 // Используйте правильный параметр типа
-public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplexNumber<LongReal, LongComplex>
+public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplexNumber<LongReal, LongComplex>, IMpzTEquatable
 #pragma warning restore CA2260 // Используйте правильный параметр типа
 {
 	public LongComplex(decimal op, int mantissaLength = LongReal.DefaultMantissaLength) : this(op.ToReal(), mantissaLength) { }
@@ -296,6 +296,108 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// </returns>
 	public static LongComplex Cosh(LongComplex value) => IComplexNumber<LongReal, LongComplex>.CosInterface(value);
 
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="byte"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(byte other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="short"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(short other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ushort"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ushort other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="int"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(int other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="uint"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(uint other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="long"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(long other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ulong"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ulong other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpzT"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(MpzT other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpuT"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(MpuT other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="float"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(float other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="double"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(double other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="decimal"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(decimal other) => ((LongDecimal)Real).Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongReal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongDecimal"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongDecimal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="LongReal"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(LongReal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="LongDecimal"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(LongDecimal other) => Real.Equals(other) && Imaginary.Equals(0);
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="Complex"/>.
+	/// См. описание <see cref="Equals(LongComplex)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(Complex other) => Real.Equals(other.Real) && Imaginary.Equals(other.Imaginary);
+
 	public bool Equals(LongComplex other) => Real.Equals(other.Real) && Imaginary.Equals(other.Imaginary);
 	public override bool Equals([NotNullWhen(true)] object? obj) =>
 		((IComplexNumber<LongReal, LongComplex>)this).EqualsInterface(obj);
@@ -477,14 +579,14 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	public static LongComplex MaxMagnitudeNumber(LongComplex x, LongComplex y) => Abs(x) > Abs(y) ? x : y;
 	public static LongComplex MinMagnitude(LongComplex x, LongComplex y) => Abs(MinMagnitudeNumber(x, y));
 	public static LongComplex MinMagnitudeNumber(LongComplex x, LongComplex y) => Abs(x) < Abs(y) ? x : y;
-	public static LongComplex Parse(string s, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, provider);
+	public static LongComplex Parse(ReadOnlySpan<char> s) => Parse(s, NumberStyles.Float, null);
+	public static LongComplex Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => Parse(s, NumberStyles.Float, provider);
 	public static LongComplex Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, style, provider);
-	public static LongComplex Parse(ReadOnlySpan<char> s, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, provider);
+		IComplexNumber<LongReal, LongComplex>.ParseInterface(s, style, provider);
+	public static LongComplex Parse(string s) => Parse(s.AsSpan(), NumberStyles.Float, null);
+	public static LongComplex Parse(string s, IFormatProvider? provider) => Parse(s.AsSpan(), NumberStyles.Float, provider);
 	public static LongComplex Parse(string s, NumberStyles style, IFormatProvider? provider) =>
-		System.Numerics.Complex.Parse(s, style, provider);
+		Parse(s.AsSpan(), style, provider);
 
 	/// <summary>
 	/// Возводит данное число в указанную степень.
@@ -732,22 +834,23 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	{
 		result = value switch
 		{
-			byte n => new((int)n, 0),
-			short n => new(n, 0),
-			ushort n => new((int)n, 0),
-			int n => new(n, 0),
-			uint n => new(n, 0),
-			long n => new(n, 0),
-			ulong n => new(n, 0),
-			MpzT n => new(n, 0),
-			MpuT n => new(n, 0),
-			float r => new(r, 0),
-			double r => new(r, 0),
-			decimal r => LongReal.TryConvertFromTruncating(r, out var lr) ? new(lr, 0) : default,
-			UnsignedLongReal r => new(r, 0),
-			UnsignedLongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new(r2, 0) : default,
-			LongReal r => new(r, 0),
-			LongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new(r2, 0) : default,
+			byte n => new((int)n),
+			short n => new(n),
+			ushort n => new((int)n),
+			int n => new(n),
+			uint n => new(n),
+			long n => new(n),
+			ulong n => new(n),
+			MpzT n => new(n),
+			MpuT n => new(n),
+			float r => new(r),
+			double r => new(r),
+			decimal r => LongReal.TryConvertFromTruncating(r, out var lr) ? new(lr) : default,
+			UnsignedLongReal r => new(r),
+			UnsignedLongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new(r2) : default,
+			LongReal r => new(r),
+			LongDecimal r => LongReal.TryConvertFromTruncating(r, out var r2) ? new(r2) : default,
+			System.Numerics.Complex c => c,
 			Complex c => c,
 			LongComplex c => c,
 			Deccomplex c => LongReal.TryConvertFromTruncating(c.Real, out var re)
@@ -768,42 +871,40 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		where TOther : INumberBase<TOther> => throw new NotImplementedException();
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
+	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
+	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out LongComplex result) =>
+		TryParse(s, NumberStyles.None, null, out result);
 	public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider,
-		[MaybeNullWhen(false)] out LongComplex result) =>
-		TryParse(s, NumberStyles.None, provider, out result);
+		[MaybeNullWhen(false)] out LongComplex result) => TryParse(s, NumberStyles.None, provider, out result);
 
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongComplex result)
 	{
-		if (System.Numerics.Complex.TryParse(s, style, provider, out var other))
+		try
 		{
-			result = other;
+			result = Parse(s, style, provider);
 			return true;
 		}
-		else
+		catch (FormatException)
 		{
 			result = default;
 			return false;
 		}
 	}
 
-	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out LongComplex)"/>
-	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out LongComplex result) =>
-		TryParse(s, NumberStyles.None, null, out result);
+	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out Complex)"/>
+	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out LongComplex result) =>
+		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongComplex result) => TryParse(s.AsSpan(), NumberStyles.None, provider, out result);
 	public static bool TryParse([NotNullWhen(true)] string? s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out LongComplex result) => TryParse(s.AsSpan(), style, provider, out result);
-	/// <inheritdoc cref="TryParse(string, IFormatProvider?, out LongComplex)"/>
-	public static bool TryParse([NotNullWhen(true)] string? s, [MaybeNullWhen(false)] out LongComplex result) =>
-		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 
 	/// <inheritdoc cref="IBinaryInteger{TSelf}.TryWriteBigEndian"/>
 	public bool TryWriteBigEndian(Span<byte> destination, out int bytesWritten)
 	{
-		if (destination.Length >= sizeof(int)
-			&& BitConverter.TryWriteBytes(destination, CreateVar(Real.GetByteCount(), out var realLength))
-			&& destination.Length >= sizeof(int) + realLength
+		if (destination.Length >= sizeof(int) && Real.GetByteCount() is var realLength
+			&& BitConverter.TryWriteBytes(destination, realLength) && destination.Length >= sizeof(int) + realLength
 			&& Real.TryWriteBigEndian(destination.Slice(sizeof(int), realLength), out var realBytesWritten)
 			&& Imaginary.TryWriteBigEndian(destination[(sizeof(int) + realBytesWritten)..], out var imaginaryBytesWritten)
 			&& sizeof(int) + realBytesWritten + imaginaryBytesWritten == destination.Length)
@@ -818,9 +919,8 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	/// <inheritdoc cref="IBinaryInteger{TSelf}.TryWriteLittleEndian"/>
 	public bool TryWriteLittleEndian(Span<byte> destination, out int bytesWritten)
 	{
-		if (destination.Length >= sizeof(int)
-			&& BitConverter.TryWriteBytes(destination, CreateVar(Real.GetByteCount(), out var realLength))
-			&& destination.Length >= sizeof(int) + realLength
+		if (destination.Length >= sizeof(int) && Real.GetByteCount() is var realLength
+			&& BitConverter.TryWriteBytes(destination, realLength) && destination.Length >= sizeof(int) + realLength
 			&& Real.TryWriteLittleEndian(destination.Slice(sizeof(int), realLength), out var realBytesWritten)
 			&& Imaginary.TryWriteLittleEndian(destination[(sizeof(int) + realBytesWritten)..], out var imaginaryBytesWritten)
 			&& sizeof(int) + realBytesWritten + imaginaryBytesWritten == destination.Length)

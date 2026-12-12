@@ -49,7 +49,7 @@ public class UnsignedLongRealTests
 				if (op == 0)
 					return;
 				uz /= op;
-				ulr = (UnsignedLongReal)(ulr / op);
+				ulr = ulr / op;
 				Validate();
 			}, () =>
 			{
@@ -827,20 +827,20 @@ public class UnsignedLongRealTests
 		{
 			dynamic num = ulr;
 			ProcessB(ulr, num);
-			num = ulr + 1;
+			num = ulr + 1u;
 			ProcessB(ulr, num);
 			if (ulr.CompareTo(0) != 0)
 			{
-				num = ulr - 1;
+				num = ulr - 1u;
 				ProcessB(ulr, num);
 			}
-			num = ulr * 2;
+			num = ulr * 2u;
 			ProcessB(ulr, num);
-			num = ulr / 2;
+			num = ulr / 2u;
 			ProcessB(ulr, num);
-			num = ulr * 3;
+			num = ulr * 3u;
 			ProcessB(ulr, num);
-			num = ulr / 3;
+			num = ulr / 3u;
 			ProcessB(ulr, num);
 			bytes.FillInPlace(random.Next(1000), _ => (byte)random.Next(256));
 			num = new UnsignedLongReal(bytes.AsSpan(), RandomOrder(), (int)Round(Pow(2, random.NextDouble() * 2 + 10)));
@@ -938,20 +938,20 @@ public class UnsignedLongRealTests
 		{
 			dynamic num = ulr;
 			ProcessB(ulr, num);
-			num = ulr + 1;
+			num = ulr + 1u;
 			ProcessB(ulr, num);
 			if (ulr.CompareTo(0) != 0)
 			{
-				num = ulr - 1;
+				num = ulr - 1u;
 				ProcessB(ulr, num);
 			}
-			num = ulr * 2;
+			num = ulr * 2u;
 			ProcessB(ulr, num);
-			num = ulr / 2;
+			num = ulr / 2u;
 			ProcessB(ulr, num);
-			num = ulr * 3;
+			num = ulr * 3u;
 			ProcessB(ulr, num);
-			num = ulr / 3;
+			num = ulr / 3u;
 			ProcessB(ulr, num);
 			num = (byte)0;
 			Assert.AreEqual(ulr.Equals((MpuT)ulr) && ((MpuT)ulr).Equals(num), ulr.Equals(num));

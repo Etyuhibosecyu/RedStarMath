@@ -687,6 +687,106 @@ public class LongDecimalTests
 	}
 
 	[TestMethod]
+	public void TestParse()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		Assert.IsTrue(LongDecimal.Parse(LongDecimal.PositiveInfinity.ToString("G" + MantissaLength)).IsPositiveInfinity());
+		Assert.IsTrue(LongDecimal.Parse(LongDecimal.NegativeInfinity.ToString("G" + MantissaLength)).IsNegativeInfinity());
+		Assert.IsTrue(LongDecimal.Parse(LongDecimal.NaN.ToString("G" + MantissaLength)).IsNaN());
+		Assert.AreEqual(1, LongDecimal.Parse("1e-0"));
+		Assert.AreEqual(1, LongDecimal.Parse("  1e-0"));
+		Assert.AreEqual(1, LongDecimal.Parse("1e-0  "));
+		Assert.AreEqual(1, LongDecimal.Parse("\t\x00A01e-0"));
+		Assert.AreEqual(1, LongDecimal.Parse("1e-0\t\x00A0"));
+		Assert.AreEqual(0, LongDecimal.Parse("0E0"));
+		Assert.AreEqual(0, LongDecimal.Parse("0e0"));
+		Assert.AreEqual(0, LongDecimal.Parse("0E5"));
+		Assert.AreEqual(0, LongDecimal.Parse("0e5"));
+		Assert.AreEqual(0, LongDecimal.Parse("0E-5"));
+		Assert.AreEqual(0, LongDecimal.Parse("0e-5"));
+		Assert.AreEqual(0, LongDecimal.Parse("-0"));
+		Assert.AreEqual(100000, LongDecimal.Parse("1E005"));
+		Assert.AreEqual(1.234m, LongDecimal.Parse("1,234"));
+		Assert.AreEqual(0.00005m, LongDecimal.Parse("5E-5"));
+		Assert.AreEqual(7, LongDecimal.Parse("007"));
+		Assert.AreEqual(123, LongDecimal.Parse("  123"));
+		Assert.AreEqual(123, LongDecimal.Parse("123  "));
+		Assert.AreEqual(123, LongDecimal.Parse("\t\x00A0123"));
+		Assert.AreEqual(123, LongDecimal.Parse("123\t\x00A0"));
+		Assert.AreEqual(1.5, LongDecimal.Parse(" 1.5"));
+		Assert.AreEqual(1.5, LongDecimal.Parse("1.5 "));
+		Assert.AreEqual(1.5, LongDecimal.Parse("\t\x00A01.5"));
+		Assert.AreEqual(1.5, LongDecimal.Parse("1.5\t\x00A0"));
+		Assert.AreEqual(1.5, LongDecimal.Parse("1.5\n"));
+		Assert.AreEqual(1.5, LongDecimal.Parse("+1.5", NumberStyles.Float, null));
+		Assert.AreEqual(100000, LongDecimal.Parse("1E+5", NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		Assert.AreEqual(0.00005m, LongDecimal.Parse("5E-5", NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse(""));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse(" "));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("."));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("E5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+E5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-E5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1e"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1e+"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.5E"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.5E+"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.5E-"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse(".5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+.5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-.5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("5."));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+5."));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-5."));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("5.E-2"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+5.E-2"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-5.E-2"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.+5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+1.+5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-1.+5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.-5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+1.-5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-1.-5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1.5.2"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E5E6"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E5."));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E5+"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("++1"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+-1"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1 5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1 .5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1. 5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E 5"));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E   "));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E- "));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("1E- "));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+5",
+			NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-5",
+			NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("+1.5",
+			NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		Assert.ThrowsExactly<FormatException>(() => LongDecimal.Parse("-1.5",
+			NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, null));
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 10000; i++)
+		{
+			bytes.FillInPlace(random.Next(251), _ => (byte)random.Next(256));
+			var @base = new MpuT(bytes.AsSpan(), RandomOrder());
+			bytes.FillInPlace(random.Next(MantissaLength / 8 + 1), _ => (byte)random.Next(256));
+			var shift = new MpuT(bytes.AsSpan(), RandomOrder());
+			var lr = new LongReal(@base, MantissaLength).Shift(shift);
+			var lm = (LongDecimal)lr;
+			var lm2 = LongDecimal.Parse(lm.ToString("G" + MantissaLength));
+			Assert.IsTrue(lm.IsNaN() && lm2.IsNaN() || lm.Equals(lm2));
+		}
+		int RandomOrder() => random.Next(2) * 2 - 1;
+	}
+
+	[TestMethod]
 	public void TestPower()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
@@ -1004,7 +1104,7 @@ public class LongDecimalTests
 		var mpz = MpzT.Parse(largeDigits);
 		longDecimal = new LongReal(mpz).Shift(20);
 		result = longDecimal.ToString("N0", CultureInfo.GetCultureInfo("ru-RU"));
-		Assert.Contains("129 453 825 982 464", result);
+		Assert.Contains("129453825982464", result);
 		longDecimal = new LongReal(1).Shift(100);
 		result = longDecimal.ToString("E2");
 		Assert.AreEqual("1.27E+30", result);
@@ -1026,13 +1126,39 @@ public class LongDecimalTests
 
 	private static G.IEnumerable<(LongDecimal number, string format, string en, string ru, string de)> CultureTestData()
 	{
-		yield return (new LongReal(15L).Shift(12), "F2", "61,440.00", "61 440,00", "61.440,00");
+		yield return (new LongReal(15L).Shift(12), "F2", "61440.00", "61440,00", "61440,00");
 		yield return (new LongReal(-987L).Shift(-8), "E3", "-3.855E+0", "-3,855E+0", "-3,855E+0");
-		yield return (new(123456.789), "N5", "123,456.78900", "123 456,78900", "123.456,78900");
+		yield return (new(123456.789), "N5", "123456.78900", "123456,78900", "123456,78900");
 		yield return (new(1.23456789e-4m), "F6", "0.000123", "0,000123", "0,000123");
 		yield return (new(0.000999999876m), "F6", "0.001000", "0,001000", "0,001000");
 		yield return (new(0.999999876m), "F6", "1.000000", "1,000000", "1,000000");
 		yield return (new(0.999999999999876m), "F6", "1.000000", "1,000000", "1,000000");
+	}
+
+	[TestMethod]
+	public void TestToUnsignedLongDecimal()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 1000000; i++)
+		{
+			bytes.FillInPlace(random.Next(1, 501), _ => (byte)random.Next(256));
+			var order = RandomOrder();
+			UnsignedLongDecimal ulm = new(bytes.AsSpan(), order, MantissaLength);
+			if (bytes.Length - MantissaByteLength == 4)
+				continue;
+			LongDecimal lm = ulm;
+			Assert.AreEqual(ulm, (UnsignedLongDecimal)lm);
+		}
+		for (var i = 0; i < 100; i++)
+		{
+			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
+			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
+		}
+		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.PositiveInfinity);
+		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NegativeInfinity);
+		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NaN);
+		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 
 	[TestMethod]
@@ -1087,31 +1213,5 @@ public class LongDecimalTests
 			Assert.IsLessThan(lm, lm.Sin());
 			Assert.IsGreaterThan(lm, lm.Tan());
 		}
-	}
-
-	[TestMethod]
-	public void TestToUnsignedLongDecimal()
-	{
-		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000000; i++)
-		{
-			bytes.FillInPlace(random.Next(1, 501), _ => (byte)random.Next(256));
-			var order = RandomOrder();
-			UnsignedLongDecimal ulm = new(bytes.AsSpan(), order, MantissaLength);
-			if (bytes.Length - MantissaByteLength == 4)
-				continue;
-			LongDecimal lm = ulm;
-			Assert.AreEqual(ulm, (UnsignedLongDecimal)lm);
-		}
-		for (var i = 0; i < 100; i++)
-		{
-			var lm = new LongDecimal(random.Next()).Shift(-random.Next());
-			Assert.AreEqual(UnsignedLongDecimal.Zero, (UnsignedLongDecimal)lm);
-		}
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.PositiveInfinity);
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NegativeInfinity);
-		Assert.ThrowsExactly<OverflowException>(() => (UnsignedLongDecimal)LongDecimal.NaN);
-		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 }

@@ -163,6 +163,39 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 	public object Clone() => new UnsignedLongDecimal(m, e, MantissaLength);
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="byte"/>.
+	/// См. описание <see cref="CompareTo(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(byte other)
+	{
+		if (e is not null)
+			return 1;
+		return m.CompareTo(other);
+	}
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="short"/>.
+	/// См. описание <see cref="CompareTo(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(short other)
+	{
+		if (e is not null)
+			return 1;
+		return m.CompareTo(other);
+	}
+
+	/// <summary>
+	/// Сравнивает данное число с <see langword="ushort"/>.
+	/// См. описание <see cref="CompareTo(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(ushort other)
+	{
+		if (e is not null)
+			return 1;
+		return m.CompareTo(other);
+	}
+
+	/// <summary>
 	/// Сравнивает данное число с <see langword="int"/>.
 	/// См. описание <see cref="CompareTo(UnsignedLongDecimal)"/> для более подробных сведений.
 	/// </summary>
@@ -605,6 +638,39 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 	}
 
 	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="byte"/>.
+	/// См. описание <see cref="Equals(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(byte other)
+	{
+		if (e is not null)
+			return false;
+		return m.Equals((uint)other);
+	}
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="short"/>.
+	/// См. описание <see cref="Equals(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(short other)
+	{
+		if (e is not null)
+			return false;
+		return m.Equals(other);
+	}
+
+	/// <summary>
+	/// Проверяет, равно ли данное число указанному числу типа <see langword="ushort"/>.
+	/// См. описание <see cref="Equals(UnsignedLongDecimal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(ushort other)
+	{
+		if (e is not null)
+			return false;
+		return m.Equals((uint)other);
+	}
+
+	/// <summary>
 	/// Проверяет, равно ли данное число указанному числу типа <see langword="int"/>.
 	/// См. описание <see cref="Equals(UnsignedLongDecimal)"/> для более подробных сведений.
 	/// </summary>
@@ -762,12 +828,29 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 	public static UnsignedLongDecimal MinMagnitudeNumber(UnsignedLongDecimal x, UnsignedLongDecimal y) =>
 		x.CompareTo(y) < 0 ? x : y;
 
-	public static UnsignedLongDecimal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) => new(s.ToString());
+	/// <summary>
+	/// Читает число из указанного <see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see>,
+	/// выбрасывая <see cref="FormatException"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s"><see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see> для чтения из него числа.</param>
+	/// <returns>Прочитанное число.</returns>
+	public static UnsignedLongDecimal Parse(ReadOnlySpan<char> s) => Parse(s, NumberStyles.None, null);
+
+	public static UnsignedLongDecimal Parse(ReadOnlySpan<char> s, IFormatProvider? provider) =>
+		Parse(s, NumberStyles.None, provider);
 	public static UnsignedLongDecimal Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
-		new(s.ToString());
-	public static UnsignedLongDecimal Parse(string? s) => new(s);
-	public static UnsignedLongDecimal Parse(string s, IFormatProvider? provider) => new(s);
-	public static UnsignedLongDecimal Parse(string s, NumberStyles style, IFormatProvider? provider) => new(s);
+		new(MpuT.Parse(s, style, provider));
+
+	/// <summary>
+	/// Читает число из указанной строки, выбрасывая <see cref="FormatException"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s">Строка для чтения из нее числа.</param>
+	/// <returns>Прочитанное число.</returns>
+	public static UnsignedLongDecimal Parse(string? s) => Parse(s.AsSpan(), NumberStyles.None, null);
+
+	public static UnsignedLongDecimal Parse(string s, IFormatProvider? provider) => Parse(s.AsSpan(), NumberStyles.None, provider);
+	public static UnsignedLongDecimal Parse(string s, NumberStyles style, IFormatProvider? provider) =>
+		Parse(s.AsSpan(), style, provider);
 	public int PopCount() => m.PopCount() + (e is null ? 0 : 1);
 	public static UnsignedLongDecimal PopCount(UnsignedLongDecimal value) => value.PopCount();
 	static UnsignedLongDecimal IFloatingPoint<UnsignedLongDecimal>.Round(UnsignedLongDecimal x, int digits, MidpointRounding mode) => x;
@@ -952,20 +1035,17 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 		}
 	}
 
+	/// <summary>
+	/// Пробует прочитать число из указанного <see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see>,
+	/// возвращая <see langword="true"/> в случае успеха и <see langword="false"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s"><see cref="ReadOnlySpan{char}">ReadOnlySpan&lt;char&gt;</see> для чтения из него числа.</param>
+	/// <param name="result">Прочитанное число, или пустое значение (ноль, null и т. д.) в случае неудачи.</param>
+	/// <returns>Булево значение, отражающее, удалось ли прочитать число.</returns>
+	public static bool TryParse(ReadOnlySpan<char> s, [MaybeNullWhen(false)] out UnsignedLongDecimal result) =>
+		TryParse(s, NumberStyles.None, null, out result);
 	public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider,
-		[MaybeNullWhen(false)] out UnsignedLongDecimal result)
-	{
-		try
-		{
-			result = Parse(s, provider);
-			return true;
-		}
-		catch (FormatException)
-		{
-			result = default;
-			return false;
-		}
-	}
+		[MaybeNullWhen(false)] out UnsignedLongDecimal result) => TryParse(s, NumberStyles.None, provider, out result);
 
 	public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider,
 		[MaybeNullWhen(false)] out UnsignedLongDecimal result)
@@ -982,48 +1062,21 @@ public sealed class UnsignedLongDecimal : IUnsignedLongReal<UnsignedLongDecimal>
 		}
 	}
 
-	public static bool TryParse(string? s, [MaybeNullWhen(false)] out UnsignedLongDecimal result)
-	{
-		try
-		{
-			result = Parse(s);
-			return true;
-		}
-		catch (FormatException)
-		{
-			result = default;
-			return false;
-		}
-	}
+	/// <summary>
+	/// Пробует прочитать число из указанной строки, возвращая <see langword="true"/> в случае успеха
+	/// и <see langword="false"/> в случае неудачи.
+	/// </summary>
+	/// <param name="s">Строка для чтения из нее числа.</param>
+	/// <param name="result">Прочитанное число, или пустое значение (ноль, null и т. д.) в случае неудачи.</param>
+	/// <returns>Булево значение, отражающее, удалось ли прочитать число.</returns>
+	public static bool TryParse(string? s, [MaybeNullWhen(false)] out UnsignedLongDecimal result) =>
+		TryParse(s.AsSpan(), NumberStyles.None, null, out result);
 
-	public static bool TryParse(string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out UnsignedLongDecimal result)
-	{
-		try
-		{
-			result = Parse(s ?? "", provider);
-			return true;
-		}
-		catch (FormatException)
-		{
-			result = default;
-			return false;
-		}
-	}
+	public static bool TryParse(string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out UnsignedLongDecimal result) =>
+		TryParse(s.AsSpan(), NumberStyles.None, provider, out result);
 
 	public static bool TryParse(string? s, NumberStyles style, IFormatProvider? provider,
-		[MaybeNullWhen(false)] out UnsignedLongDecimal result)
-	{
-		try
-		{
-			result = Parse(s ?? "", style, provider);
-			return true;
-		}
-		catch (FormatException)
-		{
-			result = default;
-			return false;
-		}
-	}
+		[MaybeNullWhen(false)] out UnsignedLongDecimal result) => TryParse(s.AsSpan(), style, provider, out result);
 
 	public static bool TryReadBigEndian(ReadOnlySpan<byte> source, bool isUnsigned, out UnsignedLongDecimal value)
 	{

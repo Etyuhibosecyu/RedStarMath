@@ -2,7 +2,6 @@
 global using NStar.Linq;
 global using NStar.Mpir;
 global using System;
-global using System.Buffers;
 global using System.Collections.Concurrent;
 global using System.Diagnostics;
 global using System.Diagnostics.CodeAnalysis;
@@ -14,6 +13,7 @@ global using System.Threading;
 global using static NStar.Core.Extents;
 global using static NStar.Mpir.MpzT;
 global using static RedStarMath.Internal;
+global using String = NStar.Core.String;
 using McNeight;
 
 namespace RedStarMath;
