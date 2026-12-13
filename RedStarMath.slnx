@@ -2,6 +2,7 @@
 	<Project Path="../.NStar/Sources/NStar.Core/NStar.Core.csproj" />
 	<Project Path="../.NStar/Sources/NStar.Dictionaries/NStar.Dictionaries.csproj" />
 	<Project Path="../.NStar/Sources/NStar.Linq/NStar.Linq.csproj" />
+	<Project Path="../.NStar/Sources/NStar.MathLib/NStar.MathLib.csproj" />
 	<Project Path="../.NStar/Sources/NStar.Mpir/NStar.Mpir.csproj" />
 	<Project Path="../.NStar/Sources/NStar.RemoveDoubles/NStar.RemoveDoubles.csproj" />
 	<Project Path="../.NStar/Sources/RedStarMath.Complex/RedStarMath.Complex.csproj" />

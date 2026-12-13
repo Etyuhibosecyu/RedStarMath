@@ -940,10 +940,22 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public int CompareTo(MpuT other) => CompareTo(Unsafe.As<MpzT>(other));
 
 	/// <summary>
+	/// Сравнивает данное число с <see langword="decimal"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(decimal other) => ((LongDecimal)this).CompareTo(other);
+
+	/// <summary>
 	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
 	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
 	/// </summary>
 	public int CompareTo(UnsignedLongReal other) => CompareTo(new LongReal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongDecimal"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public int CompareTo(UnsignedLongDecimal other) => ((LongDecimal)this).CompareTo(other);
 
 	public int CompareTo(LongReal other)
 	{
@@ -1226,13 +1238,19 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	/// Сравнивает данное число с <see langword="decimal"/>.
 	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
 	/// </summary>
-	public bool Equals(decimal other) => Equals(new LongDecimal(other));
+	public bool Equals(decimal other) => ((LongDecimal)this).Equals(other);
 
 	/// <summary>
 	/// Сравнивает данное число с <see cref="UnsignedLongReal"/>.
 	/// См. описание <see cref="Equals(LongReal)"/> для более подробных сведений.
 	/// </summary>
 	public bool Equals(UnsignedLongReal other) => Equals(new LongReal(other));
+
+	/// <summary>
+	/// Сравнивает данное число с <see cref="UnsignedLongDecimal"/>.
+	/// См. описание <see cref="CompareTo(LongReal)"/> для более подробных сведений.
+	/// </summary>
+	public bool Equals(UnsignedLongDecimal other) => ((LongDecimal)this).Equals(other);
 
 	public bool Equals(LongReal other) => CompareTo(other) == 0;
 
@@ -2607,11 +2625,16 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	}
 
 	public static bool TryConvertToChecked<TOther>(LongReal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(LongReal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(LongReal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
 
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
 	{
@@ -3348,6 +3371,42 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public static LongReal operator --(LongReal x) => x - One;
 
 	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(LongReal x, byte y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(LongReal x, byte y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(LongReal x, byte y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(LongReal x, byte y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(LongReal x, byte y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(LongReal x, byte y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(LongReal x, short y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(LongReal x, short y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(LongReal x, short y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(LongReal x, short y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(LongReal x, short y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(LongReal x, short y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(LongReal x, ushort y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(LongReal x, ushort y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(LongReal x, ushort y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(LongReal x, ushort y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(LongReal x, ushort y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(LongReal x, ushort y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
 	public static bool operator ==(LongReal x, int y) => x.CompareTo(y) == 0;
 	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
 	public static bool operator !=(LongReal x, int y) => x.CompareTo(y) != 0;
@@ -3420,6 +3479,18 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
 	public static bool operator <(LongReal x, MpuT y) => x.CompareTo(y) < 0;
 	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(LongReal x, decimal y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(LongReal x, decimal y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(LongReal x, decimal y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(LongReal x, decimal y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(LongReal x, decimal y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(LongReal x, decimal y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
 	public static bool operator ==(LongReal x, UnsignedLongReal y) => x.CompareTo(y) == 0;
 	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
 	public static bool operator !=(LongReal x, UnsignedLongReal y) => x.CompareTo(y) != 0;
@@ -3431,6 +3502,54 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public static bool operator >(LongReal x, UnsignedLongReal y) => x.CompareTo(y) > 0;
 	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
 	public static bool operator <(LongReal x, UnsignedLongReal y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(LongReal x, UnsignedLongDecimal y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(byte x, LongReal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(byte x, LongReal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(byte x, LongReal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(byte x, LongReal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(byte x, LongReal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(byte x, LongReal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(short x, LongReal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(short x, LongReal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(short x, LongReal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(short x, LongReal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(short x, LongReal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(short x, LongReal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(ushort x, LongReal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(ushort x, LongReal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(ushort x, LongReal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(ushort x, LongReal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(ushort x, LongReal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(ushort x, LongReal y) => y.CompareTo(x) > 0;
 	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
 	public static bool operator ==(int x, LongReal y) => y.CompareTo(x) == 0;
 	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
@@ -3504,6 +3623,18 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
 	public static bool operator <(MpuT x, LongReal y) => y.CompareTo(x) > 0;
 	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(decimal x, LongReal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(decimal x, LongReal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(decimal x, LongReal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(decimal x, LongReal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(decimal x, LongReal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(decimal x, LongReal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
 	public static bool operator ==(UnsignedLongReal x, LongReal y) => y.CompareTo(x) == 0;
 	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
 	public static bool operator !=(UnsignedLongReal x, LongReal y) => y.CompareTo(x) != 0;
@@ -3515,6 +3646,18 @@ public readonly struct LongReal : IFloatingPoint<LongReal>, ICloneable, IConvert
 	public static bool operator >(UnsignedLongReal x, LongReal y) => y.CompareTo(x) < 0;
 	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
 	public static bool operator <(UnsignedLongReal x, LongReal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongReal, LongReal)"/>
+	public static bool operator ==(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongReal, LongReal)"/>
+	public static bool operator !=(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongReal, LongReal)"/>
+	public static bool operator >=(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongReal, LongReal)"/>
+	public static bool operator <=(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongReal, LongReal)"/>
+	public static bool operator >(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongReal, LongReal)"/>
+	public static bool operator <(UnsignedLongDecimal x, LongReal y) => y.CompareTo(x) > 0;
 	public static bool operator ==(LongReal x, LongReal y) => x.CompareTo(y) == 0;
 	public static bool operator !=(LongReal x, LongReal y) => x.CompareTo(y) != 0;
 	public static bool operator >=(LongReal x, LongReal y) => x.CompareTo(y) >= 0;

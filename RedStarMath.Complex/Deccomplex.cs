@@ -306,13 +306,13 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpzT"/>.
 	/// См. описание <see cref="Equals(Deccomplex)"/> для более подробных сведений.
 	/// </summary>
-	public bool Equals(MpzT other) => Real.Equals(other) && Imaginary.Equals(0);
+	public bool Equals(MpzT other) => other.Equals(Real) && Imaginary.Equals(0);
 
 	/// <summary>
 	/// Проверяет, равно ли данное число указанному числу типа <see cref="MpuT"/>.
 	/// См. описание <see cref="Equals(Deccomplex)"/> для более подробных сведений.
 	/// </summary>
-	public bool Equals(MpuT other) => Real.Equals(other) && Imaginary.Equals(0);
+	public bool Equals(MpuT other) => other.Equals(Real) && Imaginary.Equals(0);
 
 	/// <summary>
 	/// Сравнивает данное число с <see langword="float"/>.
@@ -416,7 +416,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
 	/// <remarks>Данный метод является альтернативным названием для <see cref="Log()">Log()</see>.</remarks>
-	public Deccomplex Ln() => IComplexNumber<decimal, Deccomplex>.LogInterface(this);
+	public Deccomplex Ln() => (Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.LogInterface(this);
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм указанного числа (по основанию e).
@@ -434,7 +434,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// а два метода с одинаковыми количеством и типами параметров невозможны,
 	/// даже если один статический, а другой экземплярный.
 	/// </remarks>
-	public static Deccomplex Ln(Deccomplex value) => IComplexNumber<decimal, Deccomplex>.LogInterface(value);
+	public static Deccomplex Ln(Deccomplex value) => value.Ln();
 
 	/// <summary>
 	/// Вычисляет натуральный логарифм данного числа (по основанию e).
@@ -446,7 +446,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// в остальных случаях - натуральный логарифм данного числа.
 	/// </returns>
 	/// <remarks>Данный метод также имеет альтернативное название <see cref="Ln()">Ln()</see>.</remarks>
-	public Deccomplex Log() => IComplexNumber<decimal, Deccomplex>.LogInterface(this);
+	public Deccomplex Log() => (Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.LogInterface(this);
 
 	/// <summary>
 	/// Вычисляет логарифм данного числа по основанию <paramref name="base"/>.
@@ -458,7 +458,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию <paramref name="base"/>.
 	/// </returns>
-	public Deccomplex Log(decimal @base) => IComplexNumber<decimal, Deccomplex>.LogInterface(this, @base);
+	public Deccomplex Log(decimal @base) => (Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.LogInterface(this, @base);
 
 	/// <summary>
 	/// Вычисляет логарифм указанного числа по указанному основанию.
@@ -471,8 +471,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию <paramref name="base"/>.
 	/// </returns>
-	public static Deccomplex Log(Deccomplex value, decimal @base) =>
-		IComplexNumber<decimal, Deccomplex>.LogInterface(value, @base);
+	public static Deccomplex Log(Deccomplex value, decimal @base) => value.Log(@base);
 
 	/// <summary>
 	/// Вычисляет логарифм данного числа по основанию 2.
@@ -483,7 +482,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 2.
 	/// </returns>
-	public Deccomplex Log2() => IComplexNumber<decimal, Deccomplex>.LogInterface(this, 2m);
+	public Deccomplex Log2() => (Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.LogInterface(this, 2m);
 
 	/// <summary>
 	/// Вычисляет логарифм указанного числа по основанию 2.
@@ -495,7 +494,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 2.
 	/// </returns>
-	public static Deccomplex Log2(Deccomplex value) => IComplexNumber<decimal, Deccomplex>.LogInterface(value, 2m);
+	public static Deccomplex Log2(Deccomplex value) => value.Log2();
 
 	/// <summary>
 	/// Вычисляет логарифм данного числа по основанию 10.
@@ -506,7 +505,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм данного числа по основанию 10.
 	/// </returns>
-	public Deccomplex Log10() => IComplexNumber<decimal, Deccomplex>.LogInterface(this, 10m);
+	public Deccomplex Log10() => (Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.LogInterface(this, 10m);
 
 	/// <summary>
 	/// Вычисляет логарифм указанного числа по основанию 10.
@@ -518,7 +517,7 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для единицы - ноль;<br />
 	/// в остальных случаях - логарифм <paramref name="value"/> по основанию 10.
 	/// </returns>
-	public static Deccomplex Log10(Deccomplex value) => IComplexNumber<decimal, Deccomplex>.LogInterface(value, 10m);
+	public static Deccomplex Log10(Deccomplex value) => value.Log10();
 
 	public static Deccomplex MaxMagnitude(Deccomplex x, Deccomplex y) => Abs(MaxMagnitudeNumber(x, y));
 	public static Deccomplex MaxMagnitudeNumber(Deccomplex x, Deccomplex y) => Abs(x) > Abs(y) ? x : y;
@@ -578,7 +577,8 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 	/// для неопределенности - неопределенность;<br />
 	/// в остальных случаях - данное число в степени <paramref name="exponent"/>.
 	/// </returns>
-	public Deccomplex Power(Deccomplex exponent) => IComplexNumber<decimal, Deccomplex>.PowInterface(this, exponent);
+	public Deccomplex Power(Deccomplex exponent) =>
+		(Deccomplex)IComplexNumber<LongDecimal, LongDeccomplex>.PowInterface(this, exponent);
 
 	/// <summary>
 	/// Вычисляет указанное основание в степени указанного показателя.
@@ -771,17 +771,51 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 		((IComplexNumber<decimal, Deccomplex>)this).ToStringInterface(format, formatProvider);
 
 	public static bool TryConvertFromChecked<TOther>(TOther value, [MaybeNullWhen(false)] out Deccomplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 	public static bool TryConvertFromSaturating<TOther>(TOther value, [MaybeNullWhen(false)] out Deccomplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
+
 	public static bool TryConvertFromTruncating<TOther>(TOther value, [MaybeNullWhen(false)] out Deccomplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = value switch
+		{
+			byte n => new(n, 0m),
+			short n => new(n, 0m),
+			ushort n => new(n, 0m),
+			int n => new(n, 0m),
+			uint n => new(n, 0m),
+			long n => new(n, 0m),
+			ulong n => new(n, 0m),
+			MpzT n => new((decimal)n, 0m),
+			MpuT n => new((decimal)n, 0m),
+			float r => new(((double)r).ToDecimal(), 0m),
+			double r => new(r.ToDecimal(), 0m),
+			decimal r => new(r, 0m),
+			UnsignedLongReal r => new((decimal)r, 0m),
+			UnsignedLongDecimal r => LongDecimal.TryConvertFromTruncating(r, out var r2) ? new((decimal)r2, 0m) : default,
+			LongReal r => new((decimal)(LongDecimal)r, 0m),
+			LongDecimal r => LongDecimal.TryConvertFromTruncating(r, out var r2) ? new((decimal)r2, 0m) : default,
+			System.Numerics.Complex c => (Deccomplex)(LongDeccomplex)c,
+			Complex c => (Deccomplex)(LongDeccomplex)c,
+			string s => TryParse(s, out var c) ? c : default,
+			_ => default,
+		};
+		return value == default || value.Equals(0) || result != default;
+	}
+
 	public static bool TryConvertToChecked<TOther>(Deccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(Deccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(Deccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
+
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
 	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
@@ -852,49 +886,508 @@ public readonly struct Deccomplex(decimal real, decimal imaginary) : IComplexNum
 
 	public static implicit operator Deccomplex(decimal value) => new(value, 0m);
 	public static explicit operator Deccomplex(System.Numerics.Complex value) =>
-		new((decimal)value.Real, (decimal)value.Imaginary);
+		new(value.Real.ToDecimal(), value.Imaginary.ToDecimal());
 	public static explicit operator System.Numerics.Complex(Deccomplex value) =>
-		new((double)value.Real, (double)value.Imaginary);
+		new(value.Real.ToReal(), value.Imaginary.ToReal());
 
 	public static Deccomplex operator +(Deccomplex value) => value;
 	public static Deccomplex operator -(Deccomplex value) => -(IComplexNumber<decimal, Deccomplex>)value;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(byte left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, byte right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(short left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, short right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(ushort left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, ushort right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(int left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, int right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(uint left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, uint right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(long left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, long right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(ulong left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator +(Deccomplex left, ulong right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(MpuT left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, MpuT right) =>
+		new((LongDecimal)left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(MpzT left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, MpzT right) =>
+		new((LongDecimal)left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(double left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, double right) =>
+		new((LongDecimal)left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator +(decimal left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator +(Deccomplex left, decimal right) =>
 		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(UnsignedLongReal left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, UnsignedLongReal right) =>
+		new((LongDecimal)left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(UnsignedLongDecimal left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, UnsignedLongDecimal right) =>
+		new((LongDecimal)left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(LongReal left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, LongReal right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(LongDecimal left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, LongDecimal right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Complex left, Deccomplex right) => right + left;
+	/// <inheritdoc cref="operator +(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, Complex right) => (LongDeccomplex)left + right;
 	public static Deccomplex operator +(Deccomplex left, Deccomplex right) =>
 		(IComplexNumber<decimal, Deccomplex>)left + right;
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(byte left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, byte right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(short left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, short right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(ushort left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, ushort right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(int left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, int right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(uint left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, uint right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(long left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, long right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(ulong left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator -(Deccomplex left, ulong right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(MpuT left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, MpuT right) =>
+		new((LongDecimal)left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(MpzT left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, MpzT right) =>
+		new((LongDecimal)left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(double left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, double right) =>
+		new((LongDecimal)left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator -(decimal left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator -(Deccomplex left, decimal right) =>
 		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(UnsignedLongReal left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, UnsignedLongReal right) =>
+		new((LongDecimal)left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(UnsignedLongDecimal left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, UnsignedLongDecimal right) =>
+		new((LongDecimal)left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(LongReal left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, LongReal right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(LongDecimal left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, LongDecimal right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Complex left, Deccomplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, Complex right) => (LongDeccomplex)left - right;
 	public static Deccomplex operator -(Deccomplex left, Deccomplex right) =>
 		(IComplexNumber<decimal, Deccomplex>)left - right;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(byte left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, byte right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(short left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, short right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(ushort left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, ushort right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(int left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, int right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(uint left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, uint right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(long left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, long right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(ulong left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator *(Deccomplex left, ulong right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(MpuT left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, MpuT right) =>
+		new((LongDecimal)left.Real * right, (LongDecimal)left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(MpzT left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, MpzT right) =>
+		new((LongDecimal)left.Real * right, (LongDecimal)left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(double left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, double right) =>
+		new((LongDecimal)left.Real * right, (LongDecimal)left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator *(decimal left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator *(Deccomplex left, decimal right) =>
 		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(UnsignedLongReal left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, UnsignedLongReal right) =>
+		new((LongDecimal)left.Real * right, (LongDecimal)left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(UnsignedLongDecimal left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, UnsignedLongDecimal right) =>
+		new((LongDecimal)left.Real * right, (LongDecimal)left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(LongReal left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, LongReal right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(LongDecimal left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, LongDecimal right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Complex left, Deccomplex right) => right * left;
+	/// <inheritdoc cref="operator *(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, Complex right) => (LongDeccomplex)left * right;
 	public static Deccomplex operator *(Deccomplex left, Deccomplex right) =>
 		(IComplexNumber<decimal, Deccomplex>)left * right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(byte left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, byte right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(short left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, short right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(ushort left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, ushort right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(int left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, int right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(uint left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, uint right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(long left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, long right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(ulong left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(Deccomplex left, ulong right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(MpuT left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, MpuT right) =>
+		new((LongDecimal)left.Real / right, (LongDecimal)left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(MpzT left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, MpzT right) =>
+		new((LongDecimal)left.Real / right, (LongDecimal)left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(double left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, double right) =>
+		new((LongDecimal)left.Real / right, (LongDecimal)left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static Deccomplex operator /(decimal left, Deccomplex right) => (Deccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
 	public static Deccomplex operator /(Deccomplex left, decimal right) =>
 		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(UnsignedLongReal left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, UnsignedLongReal right) =>
+		new((LongDecimal)left.Real / right, (LongDecimal)left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(UnsignedLongDecimal left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, UnsignedLongDecimal right) =>
+		new((LongDecimal)left.Real / right, (LongDecimal)left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(LongReal left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, LongReal right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(LongDecimal left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, LongDecimal right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Complex left, Deccomplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Deccomplex, Deccomplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, Complex right) => (LongDeccomplex)left / right;
 	public static Deccomplex operator /(Deccomplex left, Deccomplex right) =>
 		(IComplexNumber<decimal, Deccomplex>)left / right;
 	static Deccomplex IModulusOperators<Deccomplex, Deccomplex, Deccomplex>.operator %(Deccomplex left, Deccomplex right) =>
 		throw new NotSupportedException("Ошибка, остаток от деления не определен для комплексных чисел.");
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator {{"/>
 	public static Deccomplex operator <<(Deccomplex x, int shiftAmount) =>
-		x * Math.Shift(1m, shiftAmount);
+		x * 1m.ShiftDec(shiftAmount);
 	/// <inheritdoc cref="IShiftOperators{TSelf, int, TSelf}.operator }}"/>
 	public static Deccomplex operator >>(Deccomplex x, int shiftAmount) =>
-		x * Math.Shift(1m, -shiftAmount);
+		x * 1m.ShiftDec(-shiftAmount);
 	public static Deccomplex operator ++(Deccomplex value) => new(value.Real + 1m, value.Imaginary);
 	public static Deccomplex operator --(Deccomplex value) => new(value.Real - 1m, value.Imaginary);
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(byte left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, byte right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(short left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, short right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(ushort left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, ushort right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(int left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, int right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(uint left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, uint right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(long left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, long right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(ulong left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, ulong right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(MpuT left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, MpuT right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(MpzT left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, MpzT right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(double left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, double right) =>
+		(LongDecimal)left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
 	public static bool operator ==(decimal left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
 	public static bool operator ==(Deccomplex left, decimal right) =>
 		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(UnsignedLongReal left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, UnsignedLongReal right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(UnsignedLongDecimal left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, UnsignedLongDecimal right) =>
+		left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(LongReal left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, LongReal right) =>
+		(LongDecimal)left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(LongDecimal left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, LongDecimal right) =>
+		(LongDecimal)left.Real == right && left.Imaginary == 0m;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Complex left, Deccomplex right) => right == left;
+	/// <inheritdoc cref="operator ==(Deccomplex, Deccomplex)"/>
+	public static bool operator ==(Deccomplex left, Complex right) => (LongDeccomplex)left == right;
+	/// <inheritdoc cref="IEqualityOperators{Deccomplex, Deccomplex, bool}.operator =="/>
 	public static bool operator ==(Deccomplex left, Deccomplex right) =>
 		left.Real == right.Real && left.Imaginary == right.Imaginary;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(byte left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, byte right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(short left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, short right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(ushort left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, ushort right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(int left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, int right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(uint left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, uint right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(long left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, long right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(ulong left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, ulong right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(MpuT left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, MpuT right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(MpzT left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, MpzT right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(double left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, double right) =>
+		(LongDecimal)left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
 	public static bool operator !=(decimal left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
 	public static bool operator !=(Deccomplex left, decimal right) =>
 		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(UnsignedLongReal left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, UnsignedLongReal right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(UnsignedLongDecimal left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, UnsignedLongDecimal right) =>
+		left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(LongReal left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, LongReal right) =>
+		(LongDecimal)left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(LongDecimal left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, LongDecimal right) =>
+		(LongDecimal)left.Real != right || left.Imaginary != 0m;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Complex left, Deccomplex right) => right != left;
+	/// <inheritdoc cref="operator !=(Deccomplex, Deccomplex)"/>
+	public static bool operator !=(Deccomplex left, Complex right) => (LongDeccomplex)left != right;
+	/// <inheritdoc cref="IEqualityOperators{Deccomplex, Deccomplex, bool}.operator !="/>
 	public static bool operator !=(Deccomplex left, Deccomplex right) =>
 		left.Real != right.Real || left.Imaginary != right.Imaginary;
 #pragma warning disable IDE0079 // Удалить ненужное подавление

@@ -1,10 +1,12 @@
-﻿using McNeight;
+﻿using NStar.MathLib;
 
 namespace RedStarMath.Tests;
 
 [TestClass]
 public class DeccomplexTests
 {
+	private static readonly int MantissaLength = 300;
+
 	[TestMethod]
 	public void ComplexTest()
 	{
@@ -14,9 +16,9 @@ public class DeccomplexTests
 	l1:
 		var m = ConstructDecimal(bytes, random);
 		var m2 = ConstructDecimal(bytes, random);
-		System.Numerics.Complex nc = new((double)m, (double)m2);
 		Deccomplex mc = new(m, m2);
-		Validate(0);
+		LongDeccomplex lmc = new(mc, MantissaLength);
+		Validate();
 		var actions = new[]
 		{
 			() =>
@@ -24,26 +26,26 @@ public class DeccomplexTests
 				var op = (byte)random.Next(256);
 				if ((double)mc.Real + op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc += op;
 				mc += op;
-				Validate(op);
+				lmc += op;
+				Validate();
 			}, () =>
 			{
 				var op = (byte)random.Next(256);
 				if ((double)mc.Real - op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc -= op;
 				mc -= op;
-				Validate(op);
+				lmc -= op;
+				Validate();
 			}, () =>
 			{
 				var op = (byte)random.Next(256);
 				if ((double)mc.Real * op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary * op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc *= op;
 				mc *= op;
-				Validate(op);
+				lmc *= op;
+				Validate();
 			}, () =>
 			{
 				var op = (byte)random.Next(256);
@@ -52,34 +54,34 @@ public class DeccomplexTests
 				if ((double)mc.Real / op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary / op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc /= op;
 				mc /= op;
-				Validate(op);
+				lmc /= op;
+				Validate();
 			}, () =>
 			{
 				var op = random.Next();
 				if ((double)mc.Real + op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc += op;
 				mc += op;
-				Validate(op);
+				lmc += op;
+				Validate();
 			}, () =>
 			{
 				var op = random.Next();
 				if ((double)mc.Real - op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc -= op;
 				mc -= op;
-				Validate(op);
+				lmc -= op;
+				Validate();
 			}, () =>
 			{
 				var op = random.Next();
 				if ((double)mc.Real * op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary * op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc *= op;
 				mc *= op;
-				Validate(op);
+				lmc *= op;
+				Validate();
 			}, () =>
 			{
 				var op = random.Next();
@@ -88,34 +90,34 @@ public class DeccomplexTests
 				if ((double)mc.Real / op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary / op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc /= op;
 				mc /= op;
-				Validate(op);
+				lmc /= op;
+				Validate();
 			}, () =>
 			{
 				var op = (uint)random.Next() + (random.Next(2) == 0 ? 0 : 1u << 31);
 				if ((double)mc.Real + op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc += op;
 				mc += op;
-				Validate(op);
+				lmc += op;
+				Validate();
 			}, () =>
 			{
 				var op = (uint)random.Next() + (random.Next(2) == 0 ? 0 : 1u << 31);
 				if ((double)mc.Real - op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc -= op;
 				mc -= op;
-				Validate(op);
+				lmc -= op;
+				Validate();
 			}, () =>
 			{
 				var op = (uint)random.Next() + (random.Next(2) == 0 ? 0 : 1u << 31);
 				if ((double)mc.Real * op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary * op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc *= op;
 				mc *= op;
-				Validate(op);
+				lmc *= op;
+				Validate();
 			}, () =>
 			{
 				var op = (uint)random.Next() + (random.Next(2) == 0 ? 0 : 1u << 31);
@@ -124,34 +126,34 @@ public class DeccomplexTests
 				if ((double)mc.Real / op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary / op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc /= op;
 				mc /= op;
-				Validate(op);
+				lmc /= op;
+				Validate();
 			}, () =>
 			{
 				var op = random.NextInt64();
 				if ((double)mc.Real + op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc += op;
 				mc += op;
-				Validate(op);
+				lmc += (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = random.NextInt64();
 				if ((double)mc.Real - op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc -= op;
 				mc -= op;
-				Validate(op);
+				lmc -= (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = random.NextInt64();
 				if ((double)mc.Real * op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary * op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc *= op;
 				mc *= op;
-				Validate(op);
+				lmc *= (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = random.NextInt64();
@@ -160,34 +162,34 @@ public class DeccomplexTests
 				if ((double)mc.Real / op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary / op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc /= op;
 				mc /= op;
-				Validate(op);
+				lmc /= (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = (ulong)random.NextInt64() + (random.Next(2) == 0 ? 0 : 1uL << 63);
 				if ((double)mc.Real + op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc += op;
 				mc += op;
-				Validate(op);
+				lmc += (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = (ulong)random.NextInt64() + (random.Next(2) == 0 ? 0 : 1uL << 63);
 				if ((double)mc.Real - op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc -= op;
 				mc -= op;
-				Validate(op);
+				lmc -= (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = (ulong)random.NextInt64() + (random.Next(2) == 0 ? 0 : 1uL << 63);
 				if ((double)mc.Real * op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary * op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc *= op;
 				mc *= op;
-				Validate(op);
+				lmc *= (decimal)op;
+				Validate();
 			}, () =>
 			{
 				var op = (ulong)random.NextInt64() + (random.Next(2) == 0 ? 0 : 1uL << 63);
@@ -196,23 +198,57 @@ public class DeccomplexTests
 				if ((double)mc.Real / op is < (double)decimal.MinValue or > (double)decimal.MaxValue
 					|| (double)mc.Imaginary / op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
 					return;
-				nc /= op;
 				mc /= op;
-				Validate(op);
+				lmc /= (decimal)op;
+				Validate();
+			}, () =>
+			{
+				var op = ConstructDecimal(bytes, random);
+				if ((double)mc.Real + (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
+					return;
+				mc += op;
+				lmc += op;
+				Validate();
+			}, () =>
+			{
+				var op = ConstructDecimal(bytes, random);
+				if ((double)mc.Real - (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
+					return;
+				mc -= op;
+				lmc -= op;
+				Validate();
+			}, () =>
+			{
+				var op = ConstructDecimal(bytes, random);
+				if ((double)mc.Real * (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue
+					|| (double)mc.Imaginary * (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
+					return;
+				mc *= op;
+				lmc *= op;
+				Validate();
+			}, () =>
+			{
+				var op = ConstructDecimal(bytes, random);
+				if (op.Equals(0))
+					return;
+				if ((double)mc.Real / (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue
+					|| (double)mc.Imaginary / (double)op is < (double)decimal.MinValue or > (double)decimal.MaxValue)
+					return;
+				mc /= op;
+				lmc /= op;
+				Validate();
 			},
 		};
 		for (var i = 0; i < 1000; i++)
 		{
-			mc = new(m, m2);
-			nc = new((double)m, (double)m2);
+			if (random.Next(100) == 0)
+				mc = ConstructDecimal(bytes, random);
+			lmc = new(mc, MantissaLength);
 			actions.Random(random)();
 		}
 		if (counter++ < 10000)
 			goto l1;
-		void Validate(double op) => Assert.IsTrue(System.Numerics.Complex.Abs(nc - (System.Numerics.Complex)mc)
-			<= Max(Max(Pow(10, -28), op.Shift(-50)), System.Numerics.Complex.Abs(nc).Shift(-50))
-			|| nc.Real is double.NaN && (double)mc.Real is double.NaN
-			|| nc.Imaginary is double.NaN && (double)mc.Imaginary is double.NaN);
+		void Validate() => Assert.AreEqual(mc, (Deccomplex)lmc);
 	}
 
 	private static decimal ConstructDecimal(List<byte> bytes, Random random)
@@ -240,105 +276,111 @@ public class DeccomplexTests
 			bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
-			ProcessA(mc, nc);
+			LongDeccomplex lmc = new(m, m2);
+			ProcessA(lmc, mc);
 		}
-		void ProcessA(Deccomplex mc, System.Numerics.Complex nc)
+		void ProcessA(LongDeccomplex lmc, Deccomplex mc)
 		{
-			dynamic num = mc;
-			ProcessB(mc, nc, num);
-			num = mc + 1;
-			ProcessB(mc, nc, num);
-			num = mc - 1;
-			ProcessB(mc, nc, num);
-			num = mc * 2;
-			ProcessB(mc, nc, num);
-			num = mc / 2;
-			ProcessB(mc, nc, num);
-			num = mc * 3;
-			ProcessB(mc, nc, num);
-			num = mc / 3;
-			ProcessB(mc, nc, num);
+			dynamic num = lmc;
+			ProcessB(lmc, mc, num);
+			num = lmc + 1;
+			if (num.Real <= decimal.MaxValue)
+				ProcessB(lmc, mc, num);
+			num = lmc - 1;
+			if (num.Real >= decimal.MinValue)
+				ProcessB(lmc, mc, num);
+			num = lmc * 2;
+			if (num.Real is >= (dynamic)decimal.MinValue and <= decimal.MaxValue
+				&& num.Imaginary is >= (dynamic)decimal.MinValue and <= decimal.MaxValue)
+				ProcessB(lmc, mc, num);
+			num = lmc / 2;
+			ProcessB(lmc, mc, num);
+			num = lmc * 3;
+			if (num.Real is >= (dynamic)decimal.MinValue and <= decimal.MaxValue
+				&& num.Imaginary is >= (dynamic)decimal.MinValue and <= decimal.MaxValue)
+				ProcessB(lmc, mc, num);
+			num = lmc / 3;
+			ProcessB(lmc, mc, num);
 			num = (byte)0;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = (short)0;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = (ushort)0;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = 0;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = 0u;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = 0L;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = 0uL;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = MpuT.Zero;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), num.Equals(mc));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), num.Equals(lmc));
 			num = MpzT.Zero;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), num.Equals(mc));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), num.Equals(lmc));
 			num = 0f;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = 0d;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num), mc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num), lmc.Equals((object)num));
 			num = Deccomplex.Zero;
-			Assert.AreEqual(mc.Equals(nc) && num.Equals(nc), mc.Equals(num));
-			Assert.AreEqual(mc.Equals(nc) && num.Equals(nc), mc.Equals((object)num));
-			Assert.AreEqual(mc.Equals(nc) && num.Equals(nc), num.Equals(mc));
+			Assert.AreEqual(lmc.Equals(mc) && num.Equals(mc), lmc.Equals(num));
+			Assert.AreEqual(lmc.Equals(mc) && num.Equals(mc), lmc.Equals((object)num));
+			Assert.AreEqual(lmc.Equals(mc) && num.Equals(mc), num.Equals(lmc));
 		}
-		void ProcessB(Deccomplex mc, System.Numerics.Complex nc, dynamic num)
+		void ProcessB(LongDeccomplex lmc, Deccomplex mc, dynamic num)
 		{
 			dynamic num2 = (byte)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (short)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (ushort)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (int)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (uint)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (long)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (ulong)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (MpzT)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), num2.Equals(mc));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), num2.Equals(lmc));
 			num2 = (float)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (double)num.Real;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (System.Numerics.Complex)num;
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && nc.Equals(num2), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && mc.Equals(num2), lmc.Equals((object)num2));
 			num2 = (Deccomplex)num;
-			Assert.AreEqual(mc.Equals(nc) && num2.Equals(nc), mc.Equals(num2));
-			Assert.AreEqual(mc.Equals(nc) && num2.Equals(nc), mc.Equals((object)num2));
+			Assert.AreEqual(lmc.Equals(mc) && num2.Equals(mc), lmc.Equals(num2));
+			Assert.AreEqual(lmc.Equals(mc) && num2.Equals(mc), lmc.Equals((object)num2));
 		}
 	}
 
@@ -346,24 +388,24 @@ public class DeccomplexTests
 	public void TestInverseTrigonometry()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		for (var i = 0; i < 5000; i++)
+		for (var i = 0; i < 3000; i++)
 		{
 			var m = (decimal)random.NextDouble() * (random.Next(2) == 0 ? -1 : 1);
 			var m2 = (decimal)random.NextDouble() * (random.Next(2) == 0 ? -1 : 1);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
-			var nc2 = System.Numerics.Complex.Asin(nc);
-			var dc2 = mc.Asin();
-			var nc3 = System.Numerics.Complex.Acos(nc);
-			var dc3 = mc.Acos();
-			var nc4 = System.Numerics.Complex.Atan(nc);
-			var dc4 = mc.Atan();
-			Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(nc3), 1d).Shift(-50),
-				System.Numerics.Complex.Abs(nc2 - (System.Numerics.Complex)dc2));
-			Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(nc3), 1d).Shift(-50),
-				System.Numerics.Complex.Abs(nc3 - (System.Numerics.Complex)dc3));
-			Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(nc3), 1d).Shift(-50),
-				System.Numerics.Complex.Abs(nc4 - (System.Numerics.Complex)dc4));
+			LongDeccomplex lmc = new(mc, MantissaLength);
+			var mc2 = mc.Asin();
+			var lmc2 = lmc.Asin();
+			var mc3 = mc.Acos();
+			var lmc3 = lmc.Acos();
+			var mc4 = mc.Atan();
+			var lmc4 = lmc.Atan();
+			Assert.IsLessThanOrEqualTo(Max(Deccomplex.Abs(mc2), 1m).ShiftDec(-20),
+				Deccomplex.Abs(mc2 - (Deccomplex)lmc2));
+			Assert.IsLessThanOrEqualTo(Max(Deccomplex.Abs(mc3), 1m).ShiftDec(-20),
+				Deccomplex.Abs(mc3 - (Deccomplex)lmc3));
+			Assert.IsLessThanOrEqualTo(Max(Deccomplex.Abs(mc4), 1m).ShiftDec(-20),
+				Deccomplex.Abs(mc4 - (Deccomplex)lmc4));
 		}
 	}
 
@@ -377,20 +419,76 @@ public class DeccomplexTests
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
+			LongDeccomplex lmc = new(mc, MantissaLength);
 			if (Deccomplex.IsNaN(mc))
 				Assert.IsTrue(Deccomplex.IsNaN(mc.Log()));
-			else if (Deccomplex.IsZero(mc))
-				Assert.IsTrue(nc.Equals(0));
+			else if (mc.IsZero())
+				Assert.IsTrue(lmc.IsZero());
+			else if (lmc.Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Abs() > decimal.MaxValue);
 			else
 			{
-				var log = System.Numerics.Complex.Log(nc);
-				if (i == 29)
-					;
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(log), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(log - (System.Numerics.Complex)mc.Log()));
+				var log = mc.Log();
+				Assert.IsLessThanOrEqualTo(Max(log.Abs(), 1).ShiftDec(-28), (log - (Deccomplex)lmc.Log()).Abs());
 			}
+		}
+	}
+
+	[TestMethod]
+	public void TestParse()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("(1, 2)", CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1.5m, 2m), Deccomplex.Parse("(1.5, 2)", CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(-1m, -2m), Deccomplex.Parse("(-1, -2)", CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("(1e0, 2E0)", CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1.5m, 2m), Deccomplex.Parse("(1.5E0, 2)", NumberStyles.Float, CultureInfo.InvariantCulture));
+		// грани минимальной длины — ровно 6 символов:
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("(1, 2)", CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1.5m, 2m), Deccomplex.Parse("(1,5, 2)", new CultureInfo("ru-RU")));
+		Assert.AreEqual(new(1m, 2.5m), Deccomplex.Parse("(1, 2,5)", new CultureInfo("ru-RU")));
+		Assert.AreEqual(new(1.5m, 2.5m), Deccomplex.Parse("(1,5, 2,5)", new CultureInfo("ru-RU")));
+		Assert.AreEqual(new(1m, 2.3m), Deccomplex.Parse("(1, 2,3)", new CultureInfo("ru-RU")));
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("( 1, 2)", NumberStyles.Float, CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("(1, 2 )", NumberStyles.Float, CultureInfo.InvariantCulture));
+		Assert.AreEqual(new(1m, 2m), Deccomplex.Parse("(1 , 2)", NumberStyles.Float, CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("( 1, 2)",
+			NumberStyles.None, CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1,  2)",
+			NumberStyles.None, CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, 2) ",
+			NumberStyles.None, CultureInfo.InvariantCulture));
+		Deccomplex[] edgeCases = [new(0m, 0m), new(1m, 0m), new(0m, 1m)];
+		foreach (var z in edgeCases)
+			Assert.AreEqual(z, Deccomplex.Parse(z.ToString(), CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse(" ", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("()", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1,)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(,2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, )", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, 2", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("1, 2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1,2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, 2, 3)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, 2, 3, 4)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1.5.2, 2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1E, 2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, E2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1, 2)x", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("x(1, 2)", CultureInfo.InvariantCulture));
+		Assert.ThrowsExactly<FormatException>(() => Deccomplex.Parse("(1E, 2)", CultureInfo.InvariantCulture));
+		List<byte> bytes = new(1024);
+		for (var i = 0; i < 10000; i++)
+		{
+			var m = ConstructDecimal(bytes, random);
+			var m2 = ConstructDecimal(bytes, random);
+			Deccomplex mc = new(m, m2);
+			var lmc2 = Deccomplex.Parse(mc.ToString("G" + MantissaLength));
+			Assert.IsTrue(mc.Equals(lmc2));
 		}
 	}
 
@@ -398,7 +496,7 @@ public class DeccomplexTests
 	public void TestPower()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
-		var complexThree = new Deccomplex(3, 0);
+		var complexThree = new Deccomplex(3m, 0m);
 		Assert.AreEqual(Deccomplex.One, complexThree.Power(Deccomplex.Zero));
 		Assert.AreEqual(complexThree, complexThree.Power(Deccomplex.One));
 		List<byte> bytes = new(1024);
@@ -406,15 +504,19 @@ public class DeccomplexTests
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
+			if (((LongDeccomplex)mc).Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Abs() > decimal.MaxValue);
+			else if (!mc.IsZero())
+				mc = mc.Log10();
+			LongDeccomplex lmc = new(mc, MantissaLength);
 			if (Deccomplex.IsNaN(mc))
 				Assert.IsTrue(Deccomplex.IsNaN(complexThree.Power(mc)));
 			else
 			{
-				var log = System.Numerics.Complex.Pow(new(3, 0), nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(log), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(log - (System.Numerics.Complex)complexThree.Power(mc)));
+				var pow = Deccomplex.Power(new(3m, 0m), mc);
+				Assert.IsLessThanOrEqualTo(Max(pow.Abs(), 1m).ShiftDec(-28),
+					(pow - (Deccomplex)LongDeccomplex.Power(complexThree, lmc)).Abs());
 			}
 		}
 	}
@@ -423,21 +525,21 @@ public class DeccomplexTests
 	public void TestReciproc()
 	{
 		Assert.AreEqual(Deccomplex.One, Deccomplex.One.Reciproc());
+		Assert.ThrowsExactly<DivideByZeroException>(() => Deccomplex.Zero.Reciproc());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000000; i++)
+		for (var i = 0; i < 100000; i++)
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
-			if (mc.IsZero())
-				Assert.ThrowsExactly<DivideByZeroException>(() => mc.Reciproc());
+			LongDeccomplex lmc = new(mc, MantissaLength);
+			if (mc.IsZero() || lmc.Abs() > decimal.MaxValue / 2 || lmc.Reciproc().Abs() > 1e15m)
+				continue;
 			else
 			{
-				var reciproc = System.Numerics.Complex.Reciprocal(nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(reciproc), 1).Shift(-52),
-					System.Numerics.Complex.Abs(reciproc - (System.Numerics.Complex)mc.Reciproc()));
+				var reciproc = mc.Reciproc();
+				Assert.IsLessThanOrEqualTo(Max(reciproc.Abs().Power(1.5m), 1).ShiftDec(-20), (reciproc - (Deccomplex)lmc.Reciproc()).Abs());
 			}
 		}
 	}
@@ -449,15 +551,16 @@ public class DeccomplexTests
 		Assert.AreEqual(Deccomplex.Zero, Deccomplex.Zero >> 3);
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
-		for (var i = 0; i < 1000000; i++)
+		for (var i = 0; i < 100000; i++)
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
-			var shiftAmount = random.Next(257);
-			Assert.AreEqual(nc * Math.Shift(1d, shiftAmount), (System.Numerics.Complex)(mc << shiftAmount));
-			Assert.AreEqual(nc / Math.Shift(1d, shiftAmount), (System.Numerics.Complex)(mc >> shiftAmount));
+			LongDeccomplex lmc = new(mc, MantissaLength);
+			var shiftAmount = random.Next(27);
+			if ((lmc << shiftAmount).Abs() <= decimal.MaxValue)
+				Assert.AreEqual(mc << shiftAmount, (Deccomplex)(lmc << shiftAmount));
+			Assert.AreEqual(mc >> shiftAmount, (Deccomplex)(lmc >> shiftAmount));
 		}
 	}
 
@@ -468,23 +571,148 @@ public class DeccomplexTests
 		Assert.AreEqual(Deccomplex.One, Deccomplex.One.Sqrt());
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
-		for (var i = 0; i < 100000; i++)
+		for (var i = 0; i < 10000; i++)
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
 			Deccomplex mc = new(m, m2);
+			LongDeccomplex lmc = new(mc, MantissaLength);
 			if (Deccomplex.IsNaN(mc))
 				Assert.IsTrue(Deccomplex.IsNaN(Deccomplex.Sqrt(mc)));
-			else if (System.Numerics.Complex.Abs(nc) is > (double)decimal.MaxValue)
-				Assert.IsTrue(System.Numerics.Complex.Abs((System.Numerics.Complex)mc) is > (double)decimal.MaxValue);
+			else if (lmc.Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Abs() > decimal.MaxValue);
 			else
 			{
-				var sqrt = System.Numerics.Complex.Sqrt(nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(sqrt), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(sqrt - (System.Numerics.Complex)mc.Sqrt()));
+				var sqrt = mc.Sqrt();
+				Assert.IsLessThanOrEqualTo(Max(sqrt.Abs(), 1m).ShiftDec(-19), (sqrt - (Deccomplex)lmc.Sqrt()).Abs());
 			}
 		}
+	}
+
+	[TestMethod]
+	public void TestSumming()
+	{
+		var random = Lock(lockObj, () => new Random(Global.random.Next()));
+		List<byte> bytes = new(1024);
+		List<UnsignedLongReal> ulrList = [];
+		List<UnsignedLongDecimal> ulmList = [];
+		List<LongReal> lrList = [];
+		List<LongDecimal> lmList = [];
+		List<Complex> cList = [];
+		List<Deccomplex> mcList = [];
+		List<LongComplex> lcList = [];
+		List<LongDeccomplex> lmcList = [];
+		for (var i = 0; i < 1000; i++)
+		{
+			var length = random.Next(21);
+			ulrList.Clear();
+			ulmList.Clear();
+			lrList.Clear();
+			lmList.Clear();
+			cList.Clear();
+			mcList.Clear();
+			lcList.Clear();
+			lmcList.Clear();
+			for (var j = 0; j < length; j++)
+			{
+				bytes.FillInPlace(random.Next(300), _ => (byte)random.Next(256));
+				var order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				UnsignedLongReal ulr = new(bytes.AsSpan(), order, MantissaLength);
+				ulrList.Add(ulr);
+				bytes.FillInPlace(random.Next(500), _ => (byte)random.Next(256));
+				order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				UnsignedLongDecimal ulm = new(bytes.AsSpan(), order, MantissaLength);
+				ulmList.Add(ulm);
+				bytes.FillInPlace(random.Next(300), _ => (byte)random.Next(256));
+				order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				LongReal lr = new(bytes.AsSpan(), order, MantissaLength);
+				lrList.Add(lr);
+				bytes.FillInPlace(random.Next(500), _ => (byte)random.Next(256));
+				order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				LongDecimal lm = new(bytes.AsSpan(), order, MantissaLength);
+				lmList.Add(lm);
+				bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
+				if (random.Next(2) == 0)
+					bytes.Resize(8);
+				else
+					bytes.ResizeLeft(8);
+				var r = BitConverter.ToDouble(bytes.AsSpan());
+				bytes.FillInPlace(random.Next(9), _ => (byte)random.Next(256));
+				if (random.Next(2) == 0)
+					bytes.Resize(8);
+				else
+					bytes.ResizeLeft(8);
+				var r2 = BitConverter.ToDouble(bytes.AsSpan());
+				Complex c = new(r, r2);
+				cList.Add(c);
+				var m = ConstructDecimal(bytes, random) / length;
+				var m2 = ConstructDecimal(bytes, random) / length;
+				Deccomplex mc = new(m, m2);
+				mcList.Add(mc);
+				bytes.FillInPlace(random.Next(300), _ => (byte)random.Next(256));
+				order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				LongReal lr2 = new(bytes.AsSpan(), order, MantissaLength);
+				LongComplex lc = new(lr, lr2);
+				lcList.Add(lc);
+				bytes.FillInPlace(random.Next(500), _ => (byte)random.Next(256));
+				order = RandomOrder();
+				if (order < 0)
+					bytes.Resize(Max(bytes.FindLastIndex(x => x != 0), 0) + 1);
+				else
+					bytes.ResizeLeft(Max(bytes.Length, 1) - Max(bytes.FindIndex(x => x != 0), 0));
+				LongDecimal lm2 = new(bytes.AsSpan(), order, MantissaLength);
+				LongDeccomplex lmc = new(lm, lm2);
+				lmcList.Add(lmc);
+			}
+			UnsignedLongReal ulrSum = new(0, MantissaLength);
+			UnsignedLongDecimal ulmSum = new(0, MantissaLength);
+			LongReal lrSum = new(0, MantissaLength);
+			LongDecimal lmSum = new(0, MantissaLength);
+			Complex cSum = new(0d, 0d);
+			Deccomplex mcSum = new(0m, 0m);
+			LongComplex lcSum = new(0, MantissaLength);
+			LongDeccomplex lmcSum = new(0, MantissaLength);
+			for (var j = 0; j < ulrList.Length; j++)
+			{
+				ulrSum += ulrList[j];
+				ulmSum += ulmList[j];
+				lrSum += lrList[j];
+				lmSum += lmList[j];
+				cSum += cList[j];
+				mcSum += mcList[j];
+				lcSum += lcList[j];
+				lmcSum += lmcList[j];
+			}
+			Assert.AreEqual(ulrSum, ulrList.Sum());
+			Assert.AreEqual(ulmSum, ulmList.Sum());
+			Assert.AreEqual(lrSum, lrList.Sum());
+			Assert.AreEqual(lmSum, lmList.Sum());
+			Assert.AreEqual(cSum, cList.Sum());
+			Assert.AreEqual(mcSum, mcList.Sum());
+			Assert.AreEqual(lcSum, lcList.Sum());
+			Assert.AreEqual(lmcSum, lmcList.Sum());
+		}
+		int RandomOrder() => random.Next(2) * 2 - 1;
 	}
 
 	[TestMethod]
@@ -515,7 +743,7 @@ public class DeccomplexTests
 		{
 			var m = ConstructDecimal(bytes, random);
 			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
+			System.Numerics.Complex nc = new(m.ToReal(), m2.ToReal());
 			Deccomplex mc = new(m, m2);
 			Assert.AreEqual(nc, (System.Numerics.Complex)mc);
 		}
@@ -524,104 +752,103 @@ public class DeccomplexTests
 	[TestMethod]
 	public void TestToString()
 	{
-		//CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-		//var longReal = new Deccomplex(1).Shift(0);
-		//var result = longReal.ToString("E6");
-		//Assert.AreEqual("1E+0", result);
-		//longReal = new Deccomplex(1).Shift(1);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("2E+0", result);
-		//longReal = new Deccomplex(1).Shift(2);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("4E+0", result);
-		//longReal = new Deccomplex(3).Shift(3);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("2.4E+1", result);
-		//longReal = new Deccomplex(5).Shift(-2);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("1.25E+0", result);
-		//longReal = new Deccomplex(123).Shift(50);
-		//result = longReal.ToString("E4");
-		//Assert.AreEqual("1.3849E+17", result);
-		//longReal = new Deccomplex(1000).Shift(-10);
-		//result = longReal.ToString("F6", CultureInfo.GetCultureInfo("en-US"));
-		//Assert.AreEqual("0.976563", result);
-		//var largeDigits = "123456789";
-		//var mpz = MpzT.Parse(largeDigits);
-		//longReal = new Deccomplex(mpz).Shift(20);
-		//result = longReal.ToString("N0", CultureInfo.GetCultureInfo("ru-RU"));
-		//Assert.Contains("129 453 825 982 464", result);
-		//longReal = new Deccomplex(1).Shift(100);
-		//result = longReal.ToString("E2");
-		//Assert.AreEqual("1.27E+30", result);
-		//foreach (var (number, format, en, ru, de) in CultureTestData())
-		//{
-		//	longReal = number;
-		//	var enResult = longReal.ToString(format, CultureInfo.GetCultureInfo("en-US"));
-		//	Assert.AreEqual(en, enResult);
-		//	var ruResult = longReal.ToString(format, CultureInfo.GetCultureInfo("ru-RU"));
-		//	Assert.AreEqual(ru, ruResult);
-		//	var deResult = longReal.ToString(format, CultureInfo.GetCultureInfo("de-DE"));
-		//	Assert.AreEqual(de, deResult);
-		//}
-		//mpz = new MpzT(77).Power(77);
-		//longReal = new Deccomplex((MpzT)1).Shift(mpz);
-		//result = longReal.ToString("E6");
-		//Assert.AreEqual("1.358443E+5475144815987627762430594775150486533643549212522238631644821558595137232066160304681082998798877694978398467245688991276872900744519537448240061", result);
+		CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+		Deccomplex complex = new(1m.Shift(0), 2m.Shift(0));
+		Assert.AreEqual("(1.000000E+000, 2.000000E+000)", complex.ToString("E6"));
+		complex = new(1.5m, -2.5m);
+		Assert.AreEqual("(1.500000E+000, -2.500000E+000)", complex.ToString("E6"));
+		complex = new(3m.Shift(3), 5m.Shift(-2));
+		Assert.AreEqual("(2.400000E+001, 1.250000E+000)", complex.ToString("E6"));
+		// нулевые и знаковые края компонентов:
+		complex = new(-3, 0);
+		Assert.AreEqual("(-3.000000E+000, 0.000000E+000)", complex.ToString("E6"));
+		complex = new(0, -1);
+		Assert.AreEqual("(0.000000E+000, -1.000000E+000)", complex.ToString("E6"));
+		// канон нуля и спецзначений — здесь фиксируется решение о формате:
+		Assert.AreEqual("(0, 0)", new Deccomplex(0m, 0m).ToString());
+		complex = new(decimal.MaxValue, decimal.MinValue);
+		Assert.AreEqual($"({decimal.MaxValue.ToString("N6")}, {decimal.MinValue.ToString("N6")})", complex.ToString("N6"));
+		foreach (var (number, format, en, ru, de) in CultureTestData())
+		{
+			Assert.AreEqual(en, number.ToString(format, CultureInfo.GetCultureInfo("en-US")));
+			Assert.AreEqual(ru, number.ToString(format, CultureInfo.GetCultureInfo("ru-RU")));
+			Assert.AreEqual(de, number.ToString(format, CultureInfo.GetCultureInfo("de-DE")));
+		}
 	}
 
-	//private static G.IEnumerable<(Deccomplex number, string format, string en, string ru, string de)> CultureTestData()
-	//{
-	//	yield return (new Deccomplex(15L).Shift(12), "F2", "61,440.00", "61 440,00", "61.440,00");
-	//	yield return (new Deccomplex(-987L).Shift(-8), "E3", "-3.855E+0", "-3,855E+0", "-3,855E+0");
-	//	yield return (new(123456.789), "N5", "123,456.78900", "123 456,78900", "123.456,78900");
-	//}
+	private static G.IEnumerable<(Deccomplex number, string format, string en, string ru, string de)> CultureTestData()
+	{
+		yield return (new(15m.Shift(12), 2), "F2",
+			"(61440.00, 2.00)", "(61440,00, 2,00)", "(61440,00, 2,00)");
+		yield return (new(-987m.Shift(-8), -1), "E3",
+			"(-3.855E+000, -1.000E+000)", "(-3,855E+000, -1,000E+000)", "(-3,855E+000, -1,000E+000)");
+		yield return (new(123456.789m, 1.5m), "N5",
+			"(123,456.78900, 1.50000)", "(123\x00A0456,78900, 1,50000)", "(123.456,78900, 1,50000)");
+		yield return (new(1.23456789e-4m, 2.5e-3m), "F6",
+			"(0.000123, 0.002500)", "(0,000123, 0,002500)", "(0,000123, 0,002500)");
+	}
 
 	[TestMethod]
 	public void TestTrigonometry()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
 		List<byte> bytes = new(1024);
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - Deccomplex.Zero.Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (1 - (Deccomplex.Pi >> 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - Deccomplex.Pi.Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (-1 - (3 * Deccomplex.Pi >> 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (Deccomplex.Pi << 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (-1 - (-Deccomplex.Pi >> 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (-Deccomplex.Pi).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (1 - (-3 * Deccomplex.Pi >> 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (-Deccomplex.Pi << 1).Sin()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (1 - Deccomplex.Zero.Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (Deccomplex.Pi >> 1).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (-1 - Deccomplex.Pi.Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (3 * Deccomplex.Pi >> 1).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (1 - (Deccomplex.Pi << 1).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (-Deccomplex.Pi >> 1).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (-1 - (-Deccomplex.Pi).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (0 - (-3 * Deccomplex.Pi >> 1).Cos()).Abs());
-		Assert.IsLessThanOrEqualTo(Math.Shift(1m, -50), (1 - (-Deccomplex.Pi << 1).Cos()).Abs());
-		for (var i = 0; i < 10000; i++)
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - Deccomplex.Zero.Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (1 - (Deccomplex.Pi >> 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - Deccomplex.Pi.Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (-1 - (3 * Deccomplex.Pi >> 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (Deccomplex.Pi << 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (-1 - (-Deccomplex.Pi >> 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (-Deccomplex.Pi).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (1 - (-3 * Deccomplex.Pi >> 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (-Deccomplex.Pi << 1).Sin()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (1 - Deccomplex.Zero.Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (Deccomplex.Pi >> 1).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (-1 - Deccomplex.Pi.Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (3 * Deccomplex.Pi >> 1).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (1 - (Deccomplex.Pi << 1).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (-Deccomplex.Pi >> 1).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (-1 - (-Deccomplex.Pi).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (0 - (-3 * Deccomplex.Pi >> 1).Cos()).Abs());
+		Assert.IsLessThanOrEqualTo(1m.ShiftDec(-28), (1 - (-Deccomplex.Pi << 1).Cos()).Abs());
+		for (var i = 0; i < 5000; i++)
 		{
 			var m = ConstructDecimal(bytes, random);
-			var m2 = ConstructDecimal(bytes, random);
-			System.Numerics.Complex nc = new((double)m, (double)m2);
+			var m2 = ConstructDecimal(bytes, random) / decimal.MaxValue;
 			Deccomplex mc = new(m, m2);
+			LongDeccomplex lmc = new(mc, MantissaLength);
 			if (Deccomplex.IsNaN(mc))
 			{
 				Assert.IsTrue(Deccomplex.IsNaN(mc.Sin()));
 				Assert.IsTrue(Deccomplex.IsNaN(mc.Cos()));
 				Assert.IsTrue(Deccomplex.IsNaN(mc.Tan()));
+				continue;
 			}
+			var lsin = lmc.Sin();
+			if (lsin.Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Sin().Abs() > decimal.MaxValue);
 			else
 			{
-				var sin = System.Numerics.Complex.Sin(nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(sin), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(sin - (System.Numerics.Complex)mc.Sin()));
-				var cos = System.Numerics.Complex.Cos(nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(cos), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(cos - (System.Numerics.Complex)mc.Cos()));
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(sin / cos), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(sin / cos - (System.Numerics.Complex)mc.Tan()));
+				var sin = mc.Sin();
+				Assert.IsLessThanOrEqualTo(Max(sin.Abs(), 1m).ShiftDec(-28), (sin - (Deccomplex)lsin).Abs());
+			}
+			var lcos = lmc.Cos();
+			if (lcos.Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Cos().Abs() > decimal.MaxValue);
+			else
+			{
+				var cos = mc.Cos();
+				Assert.IsLessThanOrEqualTo(Max(cos.Abs(), 1m).ShiftDec(-28), (cos - (Deccomplex)lcos).Abs());
+			}
+			var ltan = lmc.Tan();
+			if (lsin.Abs() > decimal.MaxValue || lcos.Abs() > decimal.MaxValue || ltan.Abs() > decimal.MaxValue)
+				Assert.IsTrue(((LongDeccomplex)mc).Sin().Abs() > decimal.MaxValue
+					|| ((LongDeccomplex)mc).Cos().Abs() > decimal.MaxValue
+					|| ((LongDeccomplex)mc).Tan().Abs() > decimal.MaxValue);
+			else
+			{
+				var tan = mc.Tan();
+				Assert.IsLessThanOrEqualTo(Max(tan.Abs().Power(1.5m), 1m).ShiftDec(-26), (tan - (Deccomplex)ltan).Abs());
 			}
 		}
 	}

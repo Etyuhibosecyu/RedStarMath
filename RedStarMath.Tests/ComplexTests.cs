@@ -445,9 +445,9 @@ public class ComplexTests
 				Assert.IsTrue(Complex.IsNaN(complexThree.Power(c)));
 			else
 			{
-				var log = System.Numerics.Complex.Pow(new(3, 0d), nc);
-				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(log), 1d).Shift(-50),
-					System.Numerics.Complex.Abs(log - (System.Numerics.Complex)complexThree.Power(c)));
+				var pow = System.Numerics.Complex.Pow(new(3, 0d), nc);
+				Assert.IsLessThanOrEqualTo(Max(System.Numerics.Complex.Abs(pow), 1d).Shift(-50),
+					System.Numerics.Complex.Abs(pow - (System.Numerics.Complex)complexThree.Power(c)));
 			}
 		}
 	}

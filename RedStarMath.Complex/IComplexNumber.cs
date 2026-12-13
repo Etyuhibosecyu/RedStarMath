@@ -147,9 +147,11 @@ internal interface IComplexNumber<T, TSelf> : INumber<TSelf> where T : struct,
 		LongDecimal lm => (TSelf)this == TSelf.CreateTruncating(lm),
 		Complex c => Real.Equals(c.Real) && Imaginary.Equals(c.Imaginary),
 		Deccomplex mc => Real.Equals(mc.Real) && Imaginary.Equals(mc.Imaginary),
-		LongComplex lc => Real.Equals(lc.Real) && Imaginary.Equals(lc.Imaginary),
-		LongDeccomplex lmc => Real.Equals(lmc.Real) && Imaginary.Equals(lmc.Imaginary),
-		System.Numerics.Complex c => Real.Equals(c.Real) && Imaginary.Equals(c.Imaginary),
+		LongComplex lc => lc.Real.Equals(Real) && lc.Imaginary.Equals(Imaginary),
+		LongDeccomplex lmc => lmc.Real.Equals(Real) && lmc.Imaginary.Equals(Imaginary),
+		System.Numerics.Complex c =>
+			(Real is decimal mre ? new LongDeccomplex(mre).Equals(c.Real) : Real.Equals(c.Real))
+			&& (Imaginary is decimal mim ? new LongDeccomplex(mim).Equals(c.Imaginary) : Imaginary.Equals(c.Imaginary)),
 		IConvertible ic => ic.Equals(this),
 		_ => false
 	};

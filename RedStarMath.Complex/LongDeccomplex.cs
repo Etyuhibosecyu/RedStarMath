@@ -863,9 +863,9 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary)
 		((IComplexNumber<LongDecimal, LongDeccomplex>)this).ToStringInterface(format, formatProvider);
 
 	public static bool TryConvertFromChecked<TOther>(TOther value, [MaybeNullWhen(false)] out LongDeccomplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 	public static bool TryConvertFromSaturating<TOther>(TOther value, [MaybeNullWhen(false)] out LongDeccomplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 	public static bool TryConvertFromTruncating<TOther>(TOther value, [MaybeNullWhen(false)] out LongDeccomplex result)
 		where TOther : INumberBase<TOther>
 	{
@@ -898,11 +898,17 @@ public readonly struct LongDeccomplex(LongDecimal real, LongDecimal imaginary)
 		return result != default;
 	}
 	public static bool TryConvertToChecked<TOther>(LongDeccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(LongDeccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(LongDeccomplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
+
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
 	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>

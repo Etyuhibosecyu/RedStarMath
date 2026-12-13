@@ -19,6 +19,7 @@
 		<PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.9.0" />
 		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.3.3" />
 		<PackageReference Include="MSTest" Version="4.3.3" />
+		<ProjectReference Include="..\..\.NStar\Sources\NStar.MathLib\NStar.MathLib.csproj" />
 		<ProjectReference Include="..\..\.NStar\Sources\RedStarMath.Complex\RedStarMath.Complex.csproj" />
 		<ProjectReference Include="..\..\.NStar\Tests\NStar.Core.Tests\NStar.Core.Tests.csproj" />
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />

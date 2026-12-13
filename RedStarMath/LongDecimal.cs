@@ -1567,6 +1567,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		MpuT n => CompareTo(n) == 0,
 		float r => CompareTo(r) == 0,
 		double r => CompareTo(r) == 0,
+		decimal r => CompareTo(r) == 0,
 		UnsignedLongReal r => CompareTo(r) == 0,
 		UnsignedLongDecimal r => CompareTo(r) == 0,
 		LongReal r => CompareTo(r) == 0,
@@ -2688,6 +2689,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		_ => Truncate,
 	};
 
+	private int SafeMantissaLength() => MantissaLength + Math.Max(100, MantissaLength);
+
 	/// <summary>
 	/// Вычисляет гиперболический синус данного числа.
 	/// </summary>
@@ -2763,8 +2766,8 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		var abs = Abs();
 		if (abs >= Tau << MantissaLength)
 			return new(ShiftedMantissaOverflow + 4, UnsignedLongDecimal.Zero, MantissaLength);
-		var divisor = GetTau(MantissaLength * 2);
-		var localValue = this - Floor(GetWithOtherML(MantissaLength * 2) / divisor) * divisor;
+		var divisor = GetTau(SafeMantissaLength());
+		var localValue = this - Floor(GetWithOtherML(SafeMantissaLength()) / divisor) * divisor;
 		var tolerance = new LongDecimal(MpzT.One, MantissaLength - 2, MantissaLength);
 		if (Abs(localValue) <= tolerance || Abs(localValue - divisor) <= tolerance)
 			return new(ShiftedMantissaOverflow + 1, UnsignedLongDecimal.Zero, MantissaLength);
@@ -2783,7 +2786,7 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 		(var reverse, localValue) = (localValue >= divisor) ? (true, oldDivisor - localValue) : (false, localValue);
 		var cos = localValue.CosInternal();
 		return ((reverse ? cos : AddInternal(One, -cos.ReciprocInternal().SquareInternal().ReciprocInternal(),
-			MantissaLength * 2).ReciprocInternal().SqrtInternal().ReciprocInternal()) * sign)
+			SafeMantissaLength()).ReciprocInternal().SqrtInternal().ReciprocInternal()) * sign)
 			.GetWithOtherML(MantissaLength);
 	}
 
@@ -3284,11 +3287,16 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	}
 
 	public static bool TryConvertToChecked<TOther>(LongDecimal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(LongDecimal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(LongDecimal value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
 
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
 	{
@@ -3935,6 +3943,42 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static LongDecimal operator --(LongDecimal x) => x - One;
 
 	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(LongDecimal x, byte y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(LongDecimal x, byte y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(LongDecimal x, byte y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(LongDecimal x, byte y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(LongDecimal x, byte y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(LongDecimal x, byte y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(LongDecimal x, short y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(LongDecimal x, short y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(LongDecimal x, short y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(LongDecimal x, short y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(LongDecimal x, short y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(LongDecimal x, short y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(LongDecimal x, ushort y) => x.CompareTo(y) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(LongDecimal x, ushort y) => x.CompareTo(y) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(LongDecimal x, ushort y) => x.CompareTo(y) >= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(LongDecimal x, ushort y) => x.CompareTo(y) <= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(LongDecimal x, ushort y) => x.CompareTo(y) > 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(LongDecimal x, ushort y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
 	public static bool operator ==(LongDecimal x, int y) => x.CompareTo(y) == 0;
 	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
 	public static bool operator !=(LongDecimal x, int y) => x.CompareTo(y) != 0;
@@ -4018,6 +4062,42 @@ public readonly struct LongDecimal : IFloatingPoint<LongDecimal>, ICloneable, IC
 	public static bool operator >(LongDecimal x, UnsignedLongDecimal y) => x.CompareTo(y) > 0;
 	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
 	public static bool operator <(LongDecimal x, UnsignedLongDecimal y) => x.CompareTo(y) < 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(byte x, LongDecimal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(byte x, LongDecimal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(byte x, LongDecimal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(byte x, LongDecimal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(byte x, LongDecimal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(byte x, LongDecimal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(short x, LongDecimal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(short x, LongDecimal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(short x, LongDecimal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(short x, LongDecimal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(short x, LongDecimal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(short x, LongDecimal y) => y.CompareTo(x) > 0;
+	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
+	public static bool operator ==(ushort x, LongDecimal y) => y.CompareTo(x) == 0;
+	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>
+	public static bool operator !=(ushort x, LongDecimal y) => y.CompareTo(x) != 0;
+	/// <inheritdoc cref="operator }=(LongDecimal, LongDecimal)"/>
+	public static bool operator >=(ushort x, LongDecimal y) => y.CompareTo(x) <= 0;
+	/// <inheritdoc cref="operator {=(LongDecimal, LongDecimal)"/>
+	public static bool operator <=(ushort x, LongDecimal y) => y.CompareTo(x) >= 0;
+	/// <inheritdoc cref="operator }(LongDecimal, LongDecimal)"/>
+	public static bool operator >(ushort x, LongDecimal y) => y.CompareTo(x) < 0;
+	/// <inheritdoc cref="operator {(LongDecimal, LongDecimal)"/>
+	public static bool operator <(ushort x, LongDecimal y) => y.CompareTo(x) > 0;
 	/// <inheritdoc cref="operator ==(LongDecimal, LongDecimal)"/>
 	public static bool operator ==(int x, LongDecimal y) => y.CompareTo(x) == 0;
 	/// <inheritdoc cref="operator !=(LongDecimal, LongDecimal)"/>

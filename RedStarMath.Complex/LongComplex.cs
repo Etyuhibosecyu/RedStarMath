@@ -826,9 +826,10 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 		((IComplexNumber<LongReal, LongComplex>)this).ToStringInterface(format, formatProvider);
 
 	public static bool TryConvertFromChecked<TOther>(TOther value, [MaybeNullWhen(false)] out LongComplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 	public static bool TryConvertFromSaturating<TOther>(TOther value, [MaybeNullWhen(false)] out LongComplex result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
+
 	public static bool TryConvertFromTruncating<TOther>(TOther value, [MaybeNullWhen(false)] out LongComplex result)
 		where TOther : INumberBase<TOther>
 	{
@@ -860,15 +861,21 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 			string s => TryParse(s, out var c) ? c : default,
 			_ => default,
 		};
-		return result != default;
+		return result != default(LongComplex);
 	}
 
 	public static bool TryConvertToChecked<TOther>(LongComplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(LongComplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(LongComplex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
+
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
 	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
@@ -955,29 +962,267 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 	public static LongComplex operator +(LongComplex value) => value;
 	public static LongComplex operator -(LongComplex value) => -(IComplexNumber<LongReal, LongComplex>)value;
 	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(byte left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, byte right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(short left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, short right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(ushort left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, ushort right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(int left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, int right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(uint left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, uint right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(long left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, long right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(ulong left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, ulong right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(MpuT left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, MpuT right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(MpzT left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongComplex operator +(LongComplex left, MpzT right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(decimal left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(LongComplex left, decimal right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
 	public static LongComplex operator +(LongReal left, LongComplex right) => right + left;
 	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
 	public static LongComplex operator +(LongComplex left, LongReal right) =>
 		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(LongDecimal left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(LongComplex left, LongDecimal right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(Deccomplex left, LongComplex right) => right + left;
+	/// <inheritdoc cref="operator +(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator +(LongComplex left, Deccomplex right) => (LongDeccomplex)left + right;
 	public static LongComplex operator +(LongComplex left, LongComplex right) =>
 		(IComplexNumber<LongReal, LongComplex>)left + right;
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(byte left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, byte right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(short left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, short right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(ushort left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, ushort right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(int left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, int right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(uint left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, uint right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(long left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, long right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(ulong left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, ulong right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(MpuT left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, MpuT right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(MpzT left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongComplex operator -(LongComplex left, MpzT right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(decimal left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(LongComplex left, decimal right) =>
+		new(left.Real - right, left.Imaginary);
 	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
 	public static LongComplex operator -(LongReal left, LongComplex right) => -(right - left);
 	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
 	public static LongComplex operator -(LongComplex left, LongReal right) =>
 		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(LongDecimal left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(LongComplex left, LongDecimal right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(Deccomplex left, LongComplex right) => -(right - left);
+	/// <inheritdoc cref="operator -(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator -(LongComplex left, Deccomplex right) => (LongDeccomplex)left - right;
 	public static LongComplex operator -(LongComplex left, LongComplex right) =>
 		(IComplexNumber<LongReal, LongComplex>)left - right;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(byte left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, byte right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(short left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, short right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(ushort left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, ushort right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(int left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, int right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(uint left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, uint right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(long left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, long right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(ulong left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, ulong right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(MpuT left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, MpuT right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(MpzT left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongComplex operator *(LongComplex left, MpzT right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(decimal left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(LongComplex left, decimal right) =>
+		new(left.Real * right, left.Imaginary * right);
 	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
 	public static LongComplex operator *(LongReal left, LongComplex right) => right * left;
 	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
 	public static LongComplex operator *(LongComplex left, LongReal right) =>
 		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(LongDecimal left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(LongComplex left, LongDecimal right) =>
+		new(left.Real * right, left.Imaginary * right);
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(Deccomplex left, LongComplex right) => right * left;
+	/// <inheritdoc cref="operator *(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator *(LongComplex left, Deccomplex right) => (LongDeccomplex)left * right;
 	public static LongComplex operator *(LongComplex left, LongComplex right) =>
 		(IComplexNumber<LongReal, LongComplex>)left * right;
 	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(byte left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, byte right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(short left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, short right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(ushort left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, ushort right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(int left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, int right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(uint left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, uint right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(long left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, long right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(ulong left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, ulong right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(MpuT left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, MpuT right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(MpzT left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongComplex left, MpzT right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(decimal left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(LongComplex left, decimal right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongComplex operator /(LongReal left, LongComplex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
 	public static LongComplex operator /(LongComplex left, LongReal right) =>
 		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(LongDecimal left, LongComplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(LongComplex left, LongDecimal right) =>
+		new(left.Real / right, left.Imaginary / right);
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(Deccomplex left, LongComplex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(LongComplex, LongComplex)"/>
+	public static LongDeccomplex operator /(LongComplex left, Deccomplex right) => (LongDeccomplex)left / right;
 	public static LongComplex operator /(LongComplex left, LongComplex right) =>
 		(IComplexNumber<LongReal, LongComplex>)left / right;
 	static LongComplex IModulusOperators<LongComplex, LongComplex, LongComplex>.operator %(LongComplex left,
@@ -1000,14 +1245,138 @@ public readonly struct LongComplex(LongReal real, LongReal imaginary) : IComplex
 			LongReal.IsNaN(x.Real) ? LongReal.NaN : x.Imaginary >> shiftAmount);
 	public static LongComplex operator ++(LongComplex value) => new(value.Real + 1d, value.Imaginary);
 	public static LongComplex operator --(LongComplex value) => new(value.Real - 1d, value.Imaginary);
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(byte left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, byte right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(short left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, short right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(ushort left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, ushort right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(int left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, int right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(uint left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, uint right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(long left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, long right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(ulong left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, ulong right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(MpuT left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, MpuT right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(MpzT left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, MpzT right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(decimal left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, decimal right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
 	public static bool operator ==(LongReal left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
 	public static bool operator ==(LongComplex left, LongReal right) =>
-		left.Real == right && left.Imaginary == LongReal.Zero;
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongDecimal left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, LongDecimal right) =>
+		left.Real == right && left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(Deccomplex left, LongComplex right) => right == left;
+	/// <inheritdoc cref="operator ==(LongComplex, LongComplex)"/>
+	public static bool operator ==(LongComplex left, Deccomplex right) => (LongDeccomplex)left == right;
+	/// <inheritdoc cref="IEqualityOperators{LongComplex, LongComplex, bool}.operator =="/>
 	public static bool operator ==(LongComplex left, LongComplex right) =>
 		left.Real == right.Real && left.Imaginary == right.Imaginary;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(byte left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, byte right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(short left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, short right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(ushort left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, ushort right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(int left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, int right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(uint left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, uint right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(long left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, long right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(ulong left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, ulong right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(MpuT left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, MpuT right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(MpzT left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, MpzT right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(decimal left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, decimal right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
 	public static bool operator !=(LongReal left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
 	public static bool operator !=(LongComplex left, LongReal right) =>
-		left.Real != right || left.Imaginary != LongReal.Zero;
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongDecimal left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, LongDecimal right) =>
+		left.Real != right || !left.Imaginary.IsZero();
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(Deccomplex left, LongComplex right) => right != left;
+	/// <inheritdoc cref="operator !=(LongComplex, LongComplex)"/>
+	public static bool operator !=(LongComplex left, Deccomplex right) => (LongDeccomplex)left != right;
+	/// <inheritdoc cref="IEqualityOperators{LongComplex, LongComplex, bool}.operator !="/>
 	public static bool operator !=(LongComplex left, LongComplex right) =>
 		left.Real != right.Real || left.Imaginary != right.Imaginary;
 #pragma warning disable S3877

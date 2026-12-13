@@ -801,18 +801,10 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 		((IComplexNumber<double, Complex>)this).ToStringInterface(format, formatProvider);
 
 	public static bool TryConvertFromChecked<TOther>(TOther value, [MaybeNullWhen(false)] out Complex result)
-		where TOther : INumberBase<TOther>
-	{
-		result = System.Numerics.Complex.CreateChecked(value);
-		return true;
-	}
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 
 	public static bool TryConvertFromSaturating<TOther>(TOther value, [MaybeNullWhen(false)] out Complex result)
-		where TOther : INumberBase<TOther>
-	{
-		result = System.Numerics.Complex.CreateSaturating(value);
-		return true;
-	}
+		where TOther : INumberBase<TOther> => TryConvertFromTruncating(value, out result);
 
 	public static bool TryConvertFromTruncating<TOther>(TOther value, [MaybeNullWhen(false)] out Complex result)
 		where TOther : INumberBase<TOther>
@@ -844,11 +836,17 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	}
 
 	public static bool TryConvertToChecked<TOther>(Complex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
 	public static bool TryConvertToSaturating<TOther>(Complex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther> => TryConvertToTruncating(value, out result);
+
 	public static bool TryConvertToTruncating<TOther>(Complex value, [MaybeNullWhen(false)] out TOther result)
-		where TOther : INumberBase<TOther> => throw new NotImplementedException();
+		where TOther : INumberBase<TOther>
+	{
+		result = default;
+		return false;
+	}
+
 	public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
 		((System.Numerics.Complex)this).TryFormat(destination, out charsWritten, format, provider);
 	/// <inheritdoc cref="TryParse(ReadOnlySpan{char}, IFormatProvider?, out Complex)"/>
@@ -914,11 +912,31 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <inheritdoc cref="operator +(Complex, Complex)"/>
 	public static Complex operator +(Complex left, double right) =>
 		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Complex, Complex)"/>
+	public static LongComplex operator +(LongReal left, Complex right) => right + left;
+	/// <inheritdoc cref="operator +(Complex, Complex)"/>
+	public static LongComplex operator +(Complex left, LongReal right) =>
+		new(left.Real + right, left.Imaginary);
+	/// <inheritdoc cref="operator +(Complex, Complex)"/>
+	public static LongDeccomplex operator +(LongDecimal left, Complex right) => right + left;
+	/// <inheritdoc cref="operator +(Complex, Complex)"/>
+	public static LongDeccomplex operator +(Complex left, LongDecimal right) =>
+		new(left.Real + right, left.Imaginary);
 	public static Complex operator +(Complex left, Complex right) => (IComplexNumber<double, Complex>)left + right;
 	/// <inheritdoc cref="operator -(Complex, Complex)"/>
 	public static Complex operator -(double left, Complex right) => -(right - left);
 	/// <inheritdoc cref="operator -(Complex, Complex)"/>
 	public static Complex operator -(Complex left, double right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Complex, Complex)"/>
+	public static LongComplex operator -(LongReal left, Complex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Complex, Complex)"/>
+	public static LongComplex operator -(Complex left, LongReal right) =>
+		new(left.Real - right, left.Imaginary);
+	/// <inheritdoc cref="operator -(Complex, Complex)"/>
+	public static LongDeccomplex operator -(LongDecimal left, Complex right) => -(right - left);
+	/// <inheritdoc cref="operator -(Complex, Complex)"/>
+	public static LongDeccomplex operator -(Complex left, LongDecimal right) =>
 		new(left.Real - right, left.Imaginary);
 	public static Complex operator -(Complex left, Complex right) => (IComplexNumber<double, Complex>)left - right;
 	/// <inheritdoc cref="operator *(Complex, Complex)"/>
@@ -927,11 +945,37 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	public static Complex operator *(Complex left, double right) =>
 		new(double.IsNaN(left.Imaginary) ? double.NaN : left.Real * right,
 		double.IsNaN(left.Real) ? double.NaN : left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Complex, Complex)"/>
+	public static LongComplex operator *(LongReal left, Complex right) => right * left;
+	/// <inheritdoc cref="operator *(Complex, Complex)"/>
+	public static LongComplex operator *(Complex left, LongReal right) =>
+		new(double.IsNaN(left.Imaginary) ? LongReal.NaN : left.Real * right,
+		double.IsNaN(left.Real) ? LongReal.NaN : left.Imaginary * right);
+	/// <inheritdoc cref="operator *(Complex, Complex)"/>
+	public static LongDeccomplex operator *(LongDecimal left, Complex right) => right * left;
+	/// <inheritdoc cref="operator *(Complex, Complex)"/>
+	public static LongDeccomplex operator *(Complex left, LongDecimal right) =>
+		new(double.IsNaN(left.Imaginary) ? LongDecimal.NaN : left.Real * right,
+		double.IsNaN(left.Real) ? LongDecimal.NaN : left.Imaginary * right);
 	public static Complex operator *(Complex left, Complex right) => (IComplexNumber<double, Complex>)left * right;
+	/// <inheritdoc cref="operator /(Complex, Complex)"/>
+	public static Complex operator /(double left, Complex right) => (Complex)left / right;
 	/// <inheritdoc cref="operator /(Complex, Complex)"/>
 	public static Complex operator /(Complex left, double right) =>
 		new(double.IsNaN(left.Imaginary) ? double.NaN : left.Real / right,
 		double.IsNaN(left.Real) ? double.NaN : left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Complex, Complex)"/>
+	public static LongComplex operator /(LongReal left, Complex right) => (LongComplex)left / right;
+	/// <inheritdoc cref="operator /(Complex, Complex)"/>
+	public static LongComplex operator /(Complex left, LongReal right) =>
+		new(double.IsNaN(left.Imaginary) ? LongReal.NaN : left.Real / right,
+		double.IsNaN(left.Real) ? LongReal.NaN : left.Imaginary / right);
+	/// <inheritdoc cref="operator /(Complex, Complex)"/>
+	public static LongDeccomplex operator /(LongDecimal left, Complex right) => (LongDeccomplex)left / right;
+	/// <inheritdoc cref="operator /(Complex, Complex)"/>
+	public static LongDeccomplex operator /(Complex left, LongDecimal right) =>
+		new(double.IsNaN(left.Imaginary) ? LongDecimal.NaN : left.Real / right,
+		double.IsNaN(left.Real) ? LongDecimal.NaN : left.Imaginary / right);
 	public static Complex operator /(Complex left, Complex right) => (IComplexNumber<double, Complex>)left / right;
 	static Complex IModulusOperators<Complex, Complex, Complex>.operator %(Complex left, Complex right) =>
 		throw new NotSupportedException("Ошибка, остаток от деления не определен для комплексных чисел.");
@@ -946,12 +990,32 @@ public readonly struct Complex(double real, double imaginary) : IComplexNumber<d
 	/// <inheritdoc cref="operator ==(Complex, Complex)"/>
 	public static bool operator ==(Complex left, double right) =>
 		left.Real == right && left.Imaginary == 0d;
+	/// <inheritdoc cref="operator ==(Complex, Complex)"/>
+	public static bool operator ==(LongReal left, Complex right) => right == left;
+	/// <inheritdoc cref="operator ==(Complex, Complex)"/>
+	public static bool operator ==(Complex left, LongReal right) =>
+		left.Real == right && left.Imaginary == 0d;
+	/// <inheritdoc cref="operator ==(Complex, Complex)"/>
+	public static bool operator ==(LongDecimal left, Complex right) => right == left;
+	/// <inheritdoc cref="operator ==(Complex, Complex)"/>
+	public static bool operator ==(Complex left, LongDecimal right) =>
+		left.Real == right && left.Imaginary == 0d;
 	/// <inheritdoc cref="IEqualityOperators{Complex, Complex, bool}.operator =="/>
 	public static bool operator ==(Complex left, Complex right) => left.Real == right.Real && left.Imaginary == right.Imaginary;
 	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
 	public static bool operator !=(double left, Complex right) => right != left;
 	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
 	public static bool operator !=(Complex left, double right) =>
+		left.Real != right || left.Imaginary != 0d;
+	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
+	public static bool operator !=(LongReal left, Complex right) => right != left;
+	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
+	public static bool operator !=(Complex left, LongReal right) =>
+		left.Real != right || left.Imaginary != 0d;
+	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
+	public static bool operator !=(LongDecimal left, Complex right) => right != left;
+	/// <inheritdoc cref="operator !=(Complex, Complex)"/>
+	public static bool operator !=(Complex left, LongDecimal right) =>
 		left.Real != right || left.Imaginary != 0d;
 	/// <inheritdoc cref="IEqualityOperators{Complex, Complex, bool}.operator !="/>
 	public static bool operator !=(Complex left, Complex right) => left.Real != right.Real || left.Imaginary != right.Imaginary;

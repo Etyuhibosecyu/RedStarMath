@@ -510,6 +510,52 @@ public class LongDeccomplexTests
 	}
 
 	[TestMethod]
+	public void TestMixedOperators()
+	{
+		dynamic[] left = [(byte)7, (short)7, (ushort)7, 7, 7u, 7L, 7uL, (MpzT)7, (MpuT)7, 7f, 7d, 7m,
+			(UnsignedLongReal)7, (UnsignedLongDecimal)7, (LongReal)7, (LongDecimal)7,
+			(Complex)7, (Deccomplex)7, (LongComplex)7, (LongDeccomplex)7];
+		dynamic[] right = [(byte)2, (short)2, (ushort)2, 2, 2u, 2L, 2uL, (MpzT)2, (MpuT)2, 2f, 2d, 2m,
+			(UnsignedLongReal)2, (UnsignedLongDecimal)2, (LongReal)2, (LongDecimal)2,
+			(Complex)2, (Deccomplex)2, (LongComplex)2, (LongDeccomplex)2];
+		foreach (var x in left)
+		{
+			foreach (var y in right)
+			{
+				Type xtype = x.GetType(), ytype = y.GetType();
+				if ((xtype.IsPrimitive || xtype == typeof(decimal)) && (ytype.IsPrimitive || ytype == typeof(decimal))
+					|| (xtype == typeof(MpzT) || xtype == typeof(MpuT))
+					&& (ytype == typeof(float) || ytype == typeof(double) || ytype == typeof(decimal))
+					|| (xtype == typeof(float) || xtype == typeof(double) || xtype == typeof(decimal))
+					&& (ytype == typeof(MpzT) || ytype == typeof(MpuT)))
+					continue;
+				Assert.IsTrue(x + y == 9);
+				Assert.IsTrue(x - y == 5);
+				Assert.IsTrue(x * y == 14);
+				if ((xtype.IsPrimitive || xtype == typeof(MpzT) || xtype == typeof(MpuT)
+					|| xtype == typeof(UnsignedLongReal) || xtype == typeof(UnsignedLongDecimal))
+					&& (ytype.IsPrimitive || ytype == typeof(MpzT) || ytype == typeof(MpuT)
+					|| ytype == typeof(UnsignedLongReal) || ytype == typeof(UnsignedLongDecimal))
+					&& !(xtype == typeof(float) || xtype == typeof(double) || xtype == typeof(decimal)
+					|| ytype == typeof(float) || ytype == typeof(double) || ytype == typeof(decimal)))
+					Assert.IsTrue(x / y == 3);
+				else
+					Assert.IsTrue(x / y == 3.5);
+				if (!xtype.Assembly.FullName!.Contains(nameof(Complex)) && !ytype.Assembly.FullName!.Contains(nameof(Complex)))
+				{
+					Assert.IsTrue(x % y == 1);
+					Assert.IsTrue(x >= y);
+					Assert.IsFalse(x <= y);
+					Assert.IsTrue(x > y);
+					Assert.IsFalse(x < y);
+				}
+				Assert.IsTrue(x != y);
+				Assert.IsFalse(x == y);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void TestParse()
 	{
 		var random = Lock(lockObj, () => new Random(Global.random.Next()));
