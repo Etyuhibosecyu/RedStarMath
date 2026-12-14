@@ -1,4 +1,7 @@
 <Solution>
+	<Folder Name="/Элементы решения/">
+		<File Path="README.md" />
+	</Folder>
 	<Project Path="../.NStar/Sources/NStar.Core/NStar.Core.csproj" />
 	<Project Path="../.NStar/Sources/NStar.Dictionaries/NStar.Dictionaries.csproj" />
 	<Project Path="../.NStar/Sources/NStar.Linq/NStar.Linq.csproj" />
